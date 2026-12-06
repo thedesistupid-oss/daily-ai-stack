@@ -16,9 +16,10 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="alternate" type="application/rss+xml" title="DailyAI Stack RSS" href="/daily-ai-stack/rss.xml" />
-  <link rel="stylesheet" href="/daily-ai-stack/style.css?v=1796542263" />
+  <link rel="stylesheet" href="/daily-ai-stack/style.css?v=1796542652" />
 </head>
 <body>
+  <div class="read-progress" id="readProgress"></div>
   <div class="top-stripe"></div>
   <header>
     <div class="container nav-inner">
@@ -26,12 +27,15 @@
         <span class="brand-badge">D</span>
         <span>DailyAI Stack</span>
       </a>
-      <nav class="nav-links">
-        <a href="/daily-ai-stack/">Home</a>
-        <a href="/daily-ai-stack/about.html">About</a>
-        <a href="/daily-ai-stack/contact.html">Contact</a>
-        <a href="/daily-ai-stack/affiliate-disclosure.html">Disclosure</a>
-      </nav>
+      <div class="nav-right">
+        <nav class="nav-links">
+          <a href="/daily-ai-stack/">Home</a>
+          <a href="/daily-ai-stack/about.html">About</a>
+          <a href="/daily-ai-stack/contact.html">Contact</a>
+          <a href="/daily-ai-stack/affiliate-disclosure.html">Disclosure</a>
+        </nav>
+        <button class="theme-btn" id="themeToggle" type="button" aria-label="Toggle theme">Dark</button>
+      </div>
     </div>
   </header>
   <main class="container">
@@ -42,6 +46,7 @@
 <li><strong>Response Time:</strong> Usually within 24–48 hours on weekdays.</li>
 </ul></article></div>
   </main>
+  <button class="top-btn" id="backToTop" type="button" aria-label="Back to top">&uarr;</button>
   <footer>
     <div class="top-stripe"></div>
     <div class="container footer-inner-wrap">
@@ -69,5 +74,6 @@
       </div>
     </div>
   </footer>
+  <script src="/daily-ai-stack/app.js?v=1796542652"></script>
 </body>
 </html>
