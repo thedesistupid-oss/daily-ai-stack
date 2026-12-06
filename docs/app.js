@@ -1,13 +1,10 @@
 (function () {
-  // 1. Dark/Light Theme Toggle
   const root = document.documentElement;
   const themeBtn = document.getElementById("themeToggle");
-  const saved = localStorage.getItem("site-theme");
-  if (saved === "dark") root.setAttribute("data-theme", "dark");
+  if (localStorage.getItem("site-theme") === "dark") root.setAttribute("data-theme", "dark");
   function syncBtn() {
     if (!themeBtn) return;
-    const isDark = root.getAttribute("data-theme") === "dark";
-    themeBtn.textContent = isDark ? "Light" : "Dark";
+    themeBtn.textContent = root.getAttribute("data-theme") === "dark" ? "Light" : "Dark";
   }
   syncBtn();
   if (themeBtn) {
@@ -20,7 +17,6 @@
     });
   }
 
-  // 2. Live Search & Category Filter
   const searchInput = document.getElementById("postSearch");
   const filterBtns = document.querySelectorAll(".pill-btn[data-cat]");
   const cards = document.querySelectorAll("#postGrid .card");
@@ -32,9 +28,7 @@
     cards.forEach(function (card) {
       const cat = (card.getAttribute("data-cat") || "").toLowerCase();
       const text = card.textContent.toLowerCase();
-      const matchCat = activeCat === "all" || cat === activeCat;
-      const matchText = !q || text.includes(q);
-      const show = matchCat && matchText;
+      const show = (activeCat === "all" || cat === activeCat) && (!q || text.includes(q));
       card.style.display = show ? "flex" : "none";
       if (show) visible++;
     });
@@ -52,7 +46,6 @@
     });
   });
 
-  // 3. Reading Progress Bar & Back to Top
   const progressBar = document.getElementById("readProgress");
   const topBtn = document.getElementById("backToTop");
   window.addEventListener("scroll", function () {
@@ -69,13 +62,12 @@
     });
   }
 
-  // 4. Share Link & Copy Code Buttons
   const shareBtn = document.getElementById("shareLinkBtn");
   if (shareBtn) {
     shareBtn.addEventListener("click", function () {
       if (navigator.clipboard) {
         navigator.clipboard.writeText(window.location.href);
-        shareBtn.textContent = "Link Copied!";
+        shareBtn.textContent = "Copied!";
         setTimeout(function () { shareBtn.textContent = "Copy Link"; }, 1800);
       }
     });
@@ -91,13 +83,12 @@
     });
   });
 
-  // 5. Newsletter Box Feedback
   const subForm = document.getElementById("subscribeForm");
   if (subForm) {
     subForm.addEventListener("submit", function (e) {
       e.preventDefault();
       const msg = document.getElementById("subscribeMsg");
-      if (msg) msg.textContent = "Thanks! Weekly updates are available via RSS or bookmarking this page.";
+      if (msg) msg.textContent = "Saved! Follow via RSS or bookmark this page for weekly drops.";
       subForm.reset();
     });
   }

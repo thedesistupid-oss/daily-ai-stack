@@ -1,4 +1,4 @@
-"""Zero-dependency static site generator for modern, interactive websites.
+"""Zero-dependency static site generator for modern SaaS-style publication websites.
 
 Reads Markdown files from `posts/` and `pages/`, applies `config.json`,
 and outputs complete static HTML, CSS, JS, `sitemap.xml`, `robots.txt`, and `rss.xml`
@@ -219,462 +219,359 @@ def estimate_reading_time(text: str) -> int:
     return max(1, round(words / 200))
 
 
-def hero_svg(site_name: str) -> str:
-    """Crisp colorful vector graphic in Blue, Green, Red, Black & White for the hero."""
-    name_l = site_name.lower()
-    if "ev" in name_l or "volt" in name_l:
-        center_icon = (
-            '<rect x="115" y="70" width="90" height="60" rx="14" fill="#10b981" stroke="#ffffff" stroke-width="3"/>'
-            '<polygon points="163,82 146,104 159,104 154,120 175,97 161,97" fill="#ffffff"/>'
-            '<circle cx="95" cy="142" r="14" fill="#2563eb" stroke="#ffffff" stroke-width="3"/>'
-            '<circle cx="225" cy="142" r="14" fill="#ef4444" stroke="#ffffff" stroke-width="3"/>'
-        )
-    elif "ai" in name_l or "stack" in name_l:
-        center_icon = (
-            '<circle cx="160" cy="100" r="34" fill="#2563eb" stroke="#ffffff" stroke-width="3"/>'
-            '<circle cx="100" cy="65" r="14" fill="#10b981" stroke="#ffffff" stroke-width="2.5"/>'
-            '<circle cx="220" cy="65" r="14" fill="#ef4444" stroke="#ffffff" stroke-width="2.5"/>'
-            '<circle cx="100" cy="135" r="14" fill="#ef4444" stroke="#ffffff" stroke-width="2.5"/>'
-            '<circle cx="220" cy="135" r="14" fill="#10b981" stroke="#ffffff" stroke-width="2.5"/>'
-            '<line x1="112" y1="73" x2="132" y2="85" stroke="#ffffff" stroke-width="2.5"/>'
-            '<line x1="208" y1="73" x2="188" y2="85" stroke="#ffffff" stroke-width="2.5"/>'
-            '<line x1="112" y1="127" x2="132" y2="115" stroke="#ffffff" stroke-width="2.5"/>'
-            '<line x1="208" y1="127" x2="188" y2="115" stroke="#ffffff" stroke-width="2.5"/>'
-            '<path d="M160 82 L165 95 L178 100 L165 105 L160 118 L155 105 L142 100 L155 95 Z" fill="#ffffff"/>'
-        )
+def category_icon(cat: str, color: str) -> str:
+    """Clean Lucide-style 24px vector icon matching the article category."""
+    c = cat.lower()
+    if "prompt" in c or "writing" in c:
+        path = '<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>'
+    elif "compar" in c or "research" in c:
+        path = '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>'
+    elif "study" in c or "learn" in c:
+        path = '<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>'
+    elif "auto" in c:
+        path = '<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>'
     else:
-        center_icon = (
-            '<rect x="95" y="58" width="130" height="84" rx="14" fill="#111827" stroke="#ffffff" stroke-width="3"/>'
-            '<rect x="108" y="72" width="48" height="56" rx="8" fill="#2563eb"/>'
-            '<rect x="166" y="72" width="46" height="24" rx="6" fill="#10b981"/>'
-            '<rect x="166" y="104" width="46" height="24" rx="6" fill="#ef4444"/>'
-        )
-    return f"""<svg viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="{html.escape(site_name)} graphic">
-  <rect x="6" y="6" width="308" height="188" rx="22" fill="#0b0f19" stroke="#1e293b" stroke-width="2"/>
-  <circle cx="52" cy="44" r="24" fill="#2563eb" opacity="0.35"/>
-  <circle cx="272" cy="156" r="28" fill="#ef4444" opacity="0.32"/>
-  <circle cx="268" cy="44" r="18" fill="#10b981" opacity="0.35"/>
-  <path d="M24 166 Q90 132 160 154 T296 138" fill="none" stroke="#2563eb" stroke-width="3" opacity="0.7"/>
-  <path d="M24 176 Q100 148 175 168 T296 156" fill="none" stroke="#10b981" stroke-width="2.5" opacity="0.65"/>
-  {center_icon}
-</svg>"""
-
-
-def card_svg(idx: int, category: str) -> str:
-    """Generate a vibrant, distinct vector cover graphic per post card."""
-    c1 = PALETTE[idx % 3]
-    c2 = PALETTE[(idx + 1) % 3]
-    c3 = PALETTE[(idx + 2) % 3]
-    cat_label = html.escape(category.upper()[:16])
-    pattern = idx % 3
-    if pattern == 0:
-        shapes = (
-            f'<circle cx="265" cy="42" r="46" fill="{c1}" opacity="0.9"/>'
-            f'<circle cx="220" cy="96" r="30" fill="{c2}" opacity="0.9"/>'
-            f'<rect x="24" y="24" width="54" height="54" rx="14" fill="{c3}"/>'
-            f'<rect x="38" y="38" width="26" height="26" rx="7" fill="#ffffff"/>'
-        )
-    elif pattern == 1:
-        shapes = (
-            f'<polygon points="230,18 302,126 158,126" fill="{c2}" opacity="0.9"/>'
-            f'<circle cx="274" cy="42" r="22" fill="{c3}"/>'
-            f'<rect x="24" y="26" width="96" height="16" rx="8" fill="{c1}"/>'
-            f'<rect x="24" y="52" width="64" height="16" rx="8" fill="#ffffff" opacity="0.85"/>'
-        )
-    else:
-        shapes = (
-            f'<rect x="198" y="20" width="96" height="96" rx="22" fill="{c1}" transform="rotate(10 246 68)"/>'
-            f'<circle cx="220" cy="88" r="26" fill="{c3}"/>'
-            f'<circle cx="52" cy="54" r="26" fill="{c2}"/>'
-            f'<circle cx="52" cy="54" r="10" fill="#ffffff"/>'
-        )
-    return f"""<svg class="card-art" viewBox="0 0 320 132" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-  <rect width="320" height="132" fill="#0b0f19"/>
-  <path d="M0 112 Q90 80 175 108 T320 88 L320 132 L0 132 Z" fill="#111827"/>
-  {shapes}
-  <rect x="20" y="96" width="128" height="22" rx="11" fill="#ffffff"/>
-  <text x="84" y="111" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="10.5" font-weight="800" fill="#0b0f19">{cat_label}</text>
-</svg>"""
+        path = '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/>'
+    return (
+        f'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="{color}" '
+        f'stroke-width="2" stroke-linecap="round" stroke-linejoin="round">{path}</svg>'
+    )
 
 
 def build_css() -> str:
-    return """:root {
+    return """@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+:root {
   --blue: #2563eb;
   --green: #10b981;
   --red: #ef4444;
-  --black: #0b0f19;
+  --black: #09090b;
   --white: #ffffff;
-  --bg: #f1f5f9;
+  --bg: #fafafa;
   --surface: #ffffff;
-  --surface-alt: #f8fafc;
-  --text: #0b0f19;
-  --muted: #475569;
-  --border: #e2e8f0;
-  --radius: 18px;
+  --surface-alt: #f4f4f5;
+  --text: #09090b;
+  --muted: #52525b;
+  --border: #e4e4e7;
+  --radius: 16px;
 }
 html[data-theme="dark"] {
-  --bg: #070b14;
-  --surface: #111827;
-  --surface-alt: #1e293b;
-  --text: #f8fafc;
-  --muted: #94a3b8;
-  --border: #1e293b;
+  --bg: #09090b;
+  --surface: #111114;
+  --surface-alt: #18181b;
+  --text: #fafafa;
+  --muted: #a1a1aa;
+  --border: #27272a;
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
 body {
   margin: 0;
-  font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   color: var(--text);
   background: var(--bg);
-  line-height: 1.72;
+  line-height: 1.7;
   -webkit-font-smoothing: antialiased;
-  transition: background 0.2s ease, color 0.2s ease;
 }
 a { color: var(--blue); text-decoration: none; }
 a:hover { text-decoration: underline; }
-.container { max-width: 1120px; margin: 0 auto; padding: 0 22px; }
-.article-wrap { max-width: 820px; margin: 0 auto; }
+.container { max-width: 1140px; margin: 0 auto; padding: 0 24px; }
+.article-wrap { max-width: 800px; margin: 0 auto; }
 
-/* Progress Bar & Top Stripe */
-.top-stripe {
-  height: 4px;
-  background: linear-gradient(90deg, var(--blue), var(--green), var(--red));
-}
 .read-progress {
   position: fixed;
   top: 0;
   left: 0;
-  height: 4px;
+  height: 3px;
   width: 0%;
   background: linear-gradient(90deg, var(--blue), var(--green), var(--red));
   z-index: 100;
-  transition: width 0.08s linear;
 }
 
-/* Header */
+/* Sleek Navbar */
 header {
-  background: var(--black);
+  background: rgba(9, 9, 11, 0.92);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
   color: var(--white);
   position: sticky;
   top: 0;
   z-index: 50;
-  border-bottom: 1px solid #1e293b;
+  border-bottom: 1px solid #27272a;
 }
 .nav-inner {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 13px 0;
+  height: 64px;
   gap: 16px;
-  flex-wrap: wrap;
 }
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: 11px;
+  gap: 10px;
   font-weight: 800;
-  font-size: 1.18rem;
-  letter-spacing: -0.02em;
+  font-size: 1.12rem;
+  letter-spacing: -0.03em;
   color: var(--white);
 }
 .brand:hover { text-decoration: none; }
-.brand-badge {
-  width: 34px;
-  height: 34px;
-  border-radius: 10px;
+.brand-mark {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
   background: linear-gradient(135deg, var(--blue), var(--green) 55%, var(--red));
-  color: var(--white);
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  font-size: 0.9rem;
   font-weight: 800;
-  font-size: 1rem;
-  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.4);
+  color: #fff;
 }
-.nav-right { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
-.nav-links { display: flex; gap: 20px; font-size: 0.93rem; align-items: center; }
-.nav-links a { color: #cbd5e1; font-weight: 600; transition: color 0.15s ease; }
+.nav-right { display: flex; align-items: center; gap: 22px; }
+.nav-links { display: flex; gap: 20px; font-size: 0.9rem; align-items: center; }
+.nav-links a { color: #a1a1aa; font-weight: 600; transition: color 0.15s ease; }
 .nav-links a:hover { color: var(--white); text-decoration: none; }
 .theme-btn {
-  background: #1e293b;
+  background: #18181b;
   color: var(--white);
-  border: 1px solid #334155;
-  border-radius: 999px;
+  border: 1px solid #3f3f46;
+  border-radius: 8px;
   padding: 6px 12px;
-  font-size: 0.82rem;
+  font-size: 0.8rem;
   font-weight: 700;
   cursor: pointer;
   font-family: inherit;
 }
-.theme-btn:hover { background: var(--blue); border-color: var(--blue); }
+.theme-btn:hover { border-color: var(--blue); color: #93c5fd; }
 
-/* Hero */
-.hero {
-  margin: 26px 0 30px;
-  padding: 36px;
-  border-radius: 24px;
-  background: radial-gradient(circle at top right, rgba(37, 99, 235, 0.28), transparent 45%),
-              radial-gradient(circle at bottom left, rgba(16, 185, 129, 0.22), transparent 45%),
-              var(--black);
+/* Modern SaaS Hero with Grid & Integrated Search */
+.hero-wrap {
+  background: var(--black);
   color: var(--white);
-  display: grid;
-  grid-template-columns: 1.35fr 1fr;
-  gap: 28px;
-  align-items: center;
-  box-shadow: 0 18px 40px rgba(11, 15, 25, 0.22);
+  border-bottom: 1px solid #27272a;
+  background-image:
+    radial-gradient(ellipse 60% 50% at 20% 0%, rgba(37, 99, 235, 0.22), transparent),
+    radial-gradient(ellipse 50% 50% at 85% 20%, rgba(16, 185, 129, 0.16), transparent),
+    radial-gradient(ellipse 40% 40% at 50% 100%, rgba(239, 68, 68, 0.12), transparent),
+    linear-gradient(to right, rgba(255,255,255,0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255,255,255,0.03) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+  padding: 64px 0 56px;
+  margin-bottom: 36px;
 }
-.hero-pill {
+.hero-inner { max-width: 760px; margin: 0 auto; text-align: center; }
+.hero-badge {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  background: rgba(255, 255, 255, 0.1);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  color: var(--white);
+  background: rgba(255,255,255,0.07);
+  border: 1px solid rgba(255,255,255,0.14);
+  padding: 5px 14px;
+  border-radius: 999px;
   font-size: 0.78rem;
   font-weight: 700;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
-  padding: 5px 13px;
-  border-radius: 999px;
-  margin-bottom: 14px;
+  color: #e4e4e7;
+  margin-bottom: 18px;
 }
-.hero-pill::before {
-  content: "";
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--green);
-}
-.hero h1 {
-  margin: 0 0 12px;
-  font-size: clamp(1.75rem, 3.1vw, 2.45rem);
-  line-height: 1.16;
-  letter-spacing: -0.03em;
-  color: var(--white);
-}
-.hero p { margin: 0 0 18px; color: #cbd5e1; font-size: 1.02rem; }
-.hero-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; }
-.btn-primary {
-  background: var(--blue);
-  color: var(--white);
-  padding: 10px 18px;
-  border-radius: 999px;
-  font-weight: 700;
-  font-size: 0.9rem;
-  display: inline-block;
-}
-.btn-primary:hover { background: #1d4ed8; text-decoration: none; }
-.btn-ghost {
-  background: rgba(255,255,255,0.08);
-  color: var(--white);
-  border: 1px solid rgba(255,255,255,0.2);
-  padding: 10px 18px;
-  border-radius: 999px;
-  font-weight: 700;
-  font-size: 0.9rem;
-  display: inline-block;
-}
-.btn-ghost:hover { background: rgba(255,255,255,0.16); text-decoration: none; }
-.trust-strip { display: flex; flex-wrap: wrap; gap: 8px; }
-.trust-chip {
-  font-size: 0.8rem;
-  font-weight: 700;
-  padding: 4px 11px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-}
-.trust-chip.c-0 { border-color: rgba(37, 99, 235, 0.6); color: #93c5fd; }
-.trust-chip.c-1 { border-color: rgba(16, 185, 129, 0.6); color: #6ee7b7; }
-.trust-chip.c-2 { border-color: rgba(239, 68, 68, 0.6); color: #fca5a5; }
-.hero-graphic svg { width: 100%; height: auto; display: block; }
-
-/* Featured Spotlight */
-.featured-card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 20px;
-  overflow: hidden;
-  display: grid;
-  grid-template-columns: 1fr 1.25fr;
-  margin-bottom: 30px;
-  box-shadow: 0 10px 26px rgba(11, 15, 25, 0.06);
-}
-.featured-art { background: #0b0f19; display: flex; align-items: stretch; }
-.featured-art svg { width: 100%; height: 100%; min-height: 200px; object-fit: cover; display: block; }
-.featured-body { padding: 26px 28px; display: flex; flex-direction: column; justify-content: space-between; }
-.featured-tag {
-  font-size: 0.75rem;
+.hero-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
+.hero-inner h1 {
+  margin: 0 0 14px;
+  font-size: clamp(2rem, 4.2vw, 3.1rem);
+  line-height: 1.12;
+  letter-spacing: -0.035em;
   font-weight: 800;
-  color: var(--red);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  margin-bottom: 6px;
 }
-.featured-body h2 { margin: 0 0 10px; font-size: 1.5rem; line-height: 1.25; }
-.featured-body h2 a { color: var(--text); }
-.featured-body h2 a:hover { color: var(--blue); text-decoration: none; }
-.featured-body p { color: var(--muted); margin: 0 0 16px; }
-
-/* Interactive Filter & Search Bar */
-.controls-bar {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  padding: 14px 18px;
-  margin-bottom: 24px;
+.hero-inner p {
+  margin: 0 auto 28px;
+  color: #a1a1aa;
+  font-size: 1.08rem;
+  max-width: 600px;
+}
+.hero-search-box {
   display: flex;
-  flex-wrap: wrap;
-  gap: 14px;
   align-items: center;
-  justify-content: space-between;
+  max-width: 540px;
+  margin: 0 auto 20px;
+  background: #18181b;
+  border: 1px solid #3f3f46;
+  border-radius: 14px;
+  padding: 6px 6px 6px 16px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
 }
-.search-input {
-  flex: 1 1 240px;
-  padding: 10px 14px;
-  border-radius: 10px;
-  border: 1px solid var(--border);
-  background: var(--surface-alt);
-  color: var(--text);
+.hero-search-box:focus-within { border-color: var(--blue); }
+.hero-search-box input {
+  flex: 1;
+  background: transparent;
+  border: 0;
+  color: #fff;
+  font-size: 0.96rem;
   font-family: inherit;
-  font-size: 0.94rem;
   outline: none;
 }
-.search-input:focus { border-color: var(--blue); }
-.filter-pills { display: flex; flex-wrap: wrap; gap: 8px; }
-.pill-btn {
-  border: 1px solid var(--border);
-  background: var(--surface-alt);
-  color: var(--text);
-  padding: 7px 14px;
-  border-radius: 999px;
-  font-size: 0.84rem;
+.hero-search-box input::placeholder { color: #71717a; }
+.hero-search-tag {
+  background: #27272a;
+  color: #d4d4d8;
+  font-size: 0.76rem;
   font-weight: 700;
+  padding: 6px 12px;
+  border-radius: 9px;
+}
+.hero-pills { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.pill-btn {
+  border: 1px solid #27272a;
+  background: rgba(255,255,255,0.05);
+  color: #d4d4d8;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 600;
   cursor: pointer;
   font-family: inherit;
   transition: all 0.15s ease;
 }
-.pill-btn:hover { border-color: var(--blue); color: var(--blue); }
-.pill-btn.active { background: var(--black); color: var(--white); border-color: var(--black); }
-html[data-theme="dark"] .pill-btn.active { background: var(--blue); border-color: var(--blue); }
+.pill-btn:hover { border-color: var(--blue); color: #fff; }
+.pill-btn.active { background: var(--blue); color: #fff; border-color: var(--blue); }
 
-/* Post Grid */
+/* Quick Stack Bento Row */
+.section-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+.section-label h2 { margin: 0; font-size: 1.22rem; font-weight: 800; letter-spacing: -0.02em; }
+.section-label span { font-size: 0.84rem; color: var(--muted); font-weight: 600; }
+
+.stack-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  margin-bottom: 44px;
+}
+.stack-item {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  transition: transform 0.15s ease, border-color 0.15s ease;
+}
+.stack-item:hover { transform: translateY(-2px); border-color: var(--blue); text-decoration: none; }
+.stack-top { display: flex; justify-content: space-between; align-items: center; }
+.stack-name { font-weight: 800; font-size: 0.98rem; color: var(--text); }
+.tier-tag {
+  font-size: 0.7rem;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 999px;
+  text-transform: uppercase;
+}
+.tier-free { background: rgba(16, 185, 129, 0.14); color: #059669; }
+.tier-blue { background: rgba(37, 99, 235, 0.14); color: #2563eb; }
+.tier-red { background: rgba(239, 68, 68, 0.14); color: #dc2626; }
+.stack-desc { font-size: 0.84rem; color: var(--muted); margin: 0; line-height: 1.45; }
+
+/* 3x2 Clean Bento Article Grid */
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
-  gap: 24px;
-  margin-bottom: 48px;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  margin-bottom: 52px;
 }
 .card {
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  overflow: hidden;
+  padding: 22px;
   background: var(--surface);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  box-shadow: 0 6px 18px rgba(11, 15, 25, 0.05);
-  transition: transform 0.18s ease, box-shadow 0.18s ease;
+  transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
 }
-.card:hover { transform: translateY(-5px); box-shadow: 0 18px 34px rgba(11, 15, 25, 0.12); }
-.card-art { width: 100%; height: auto; display: block; }
-.card-body { padding: 20px 22px 22px; display: flex; flex-direction: column; flex-grow: 1; justify-content: space-between; }
+.card:hover {
+  transform: translateY(-3px);
+  border-color: var(--blue);
+  box-shadow: 0 12px 28px rgba(9, 9, 11, 0.08);
+}
+.card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 14px;
+}
+.icon-box {
+  width: 42px;
+  height: 42px;
+  border-radius: 11px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.ib-0 { background: rgba(37, 99, 235, 0.1); }
+.ib-1 { background: rgba(16, 185, 129, 0.1); }
+.ib-2 { background: rgba(239, 68, 68, 0.1); }
 .badge {
-  display: inline-block;
   font-size: 0.72rem;
   font-weight: 800;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--white);
+  letter-spacing: 0.04em;
   padding: 4px 10px;
   border-radius: 999px;
-  margin-bottom: 10px;
 }
-.badge-0 { background: var(--blue); }
-.badge-1 { background: var(--green); }
-.badge-2 { background: var(--red); }
+.badge-0 { background: rgba(37, 99, 235, 0.12); color: var(--blue); }
+.badge-1 { background: rgba(16, 185, 129, 0.12); color: #059669; }
+.badge-2 { background: rgba(239, 68, 68, 0.12); color: var(--red); }
 
-.card h3 { margin: 0 0 10px; font-size: 1.18rem; line-height: 1.32; }
+.card h3 { margin: 0 0 8px; font-size: 1.12rem; line-height: 1.35; letter-spacing: -0.015em; }
 .card h3 a { color: var(--text); }
 .card h3 a:hover { color: var(--blue); text-decoration: none; }
-.card p { margin: 0 0 18px; color: var(--muted); font-size: 0.93rem; }
+.card p { margin: 0 0 18px; color: var(--muted); font-size: 0.9rem; line-height: 1.55; }
 .card-foot {
   display: flex;
   justify-content: space-between;
   align-items: center;
   padding-top: 14px;
   border-top: 1px solid var(--border);
-  font-size: 0.84rem;
+  font-size: 0.82rem;
   color: var(--muted);
   font-weight: 600;
 }
-.read-more a {
-  color: var(--white);
-  background: var(--black);
-  padding: 5px 12px;
-  border-radius: 999px;
-  font-size: 0.8rem;
-  font-weight: 700;
-}
-html[data-theme="dark"] .read-more a { background: var(--blue); }
-.read-more a:hover { background: var(--blue); text-decoration: none; }
+.read-link { font-weight: 700; color: var(--blue); }
 
-/* Why Trust Us / Features Strip */
-.features-band {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 18px;
-  margin: 0 0 44px;
-}
-.feat-card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  padding: 20px;
-}
-.feat-dot {
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
-  color: var(--white);
-  font-weight: 800;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  margin-bottom: 10px;
-}
-.feat-card h3 { margin: 0 0 6px; font-size: 1.04rem; }
-.feat-card p { margin: 0; color: var(--muted); font-size: 0.9rem; }
-
-/* Newsletter / Updates Box */
+/* Subscribe Banner */
 .subscribe-box {
   background: var(--black);
   color: var(--white);
-  border-radius: 22px;
-  padding: 32px;
+  border-radius: 20px;
+  padding: 32px 36px;
   margin-bottom: 56px;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 20px;
-  border: 1px solid #1e293b;
+  border: 1px solid #27272a;
 }
-.subscribe-box h2 { margin: 0 0 6px; font-size: 1.35rem; }
-.subscribe-box p { margin: 0; color: #94a3b8; font-size: 0.95rem; }
+.subscribe-box h2 { margin: 0 0 6px; font-size: 1.32rem; }
+.subscribe-box p { margin: 0; color: #a1a1aa; font-size: 0.94rem; }
 .subscribe-form { display: flex; gap: 10px; flex-wrap: wrap; }
 .subscribe-form input {
   padding: 11px 14px;
   border-radius: 10px;
-  border: 1px solid #334155;
-  background: #1e293b;
+  border: 1px solid #3f3f46;
+  background: #18181b;
   color: var(--white);
   font-family: inherit;
-  min-width: 230px;
+  min-width: 240px;
 }
 .subscribe-form button {
-  padding: 11px 18px;
+  padding: 11px 20px;
   border-radius: 10px;
   border: 0;
   background: var(--green);
@@ -689,10 +586,9 @@ html[data-theme="dark"] .read-more a { background: var(--blue); }
 .article-card {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 22px;
+  border-radius: 20px;
   padding: 36px 40px;
   margin: 30px 0 40px;
-  box-shadow: 0 10px 28px rgba(11, 15, 25, 0.06);
 }
 .article-top-bar {
   display: flex;
@@ -700,69 +596,64 @@ html[data-theme="dark"] .read-more a { background: var(--blue); }
   align-items: center;
   flex-wrap: wrap;
   gap: 10px;
-  margin-bottom: 12px;
+  margin-bottom: 14px;
 }
+.breadcrumb { font-size: 0.85rem; color: var(--muted); font-weight: 600; }
 .share-btn {
   border: 1px solid var(--border);
   background: var(--surface-alt);
   color: var(--text);
   padding: 6px 12px;
-  border-radius: 999px;
+  border-radius: 8px;
   font-size: 0.82rem;
   font-weight: 700;
   cursor: pointer;
   font-family: inherit;
 }
 .share-btn:hover { border-color: var(--blue); color: var(--blue); }
-.toc-box {
-  background: var(--surface-alt);
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  padding: 16px 20px;
-  margin: 20px 0;
-}
-.toc-box strong { display: block; margin-bottom: 8px; font-size: 0.92rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--blue); }
-.toc-box ul { margin: 0; padding-left: 18px; }
-.toc-box li { margin-bottom: 4px; font-size: 0.92rem; }
-
-.article-hero-art { margin: 18px 0 22px; border-radius: 16px; overflow: hidden; border: 1px solid var(--border); }
-.article-hero-art svg { width: 100%; height: auto; display: block; }
-.breadcrumb { font-size: 0.85rem; color: var(--muted); font-weight: 600; }
-.article-card h1 { font-size: clamp(1.75rem, 3vw, 2.35rem); line-height: 1.2; letter-spacing: -0.025em; margin: 8px 0 12px; }
+.article-card h1 { font-size: clamp(1.75rem, 3vw, 2.3rem); line-height: 1.2; letter-spacing: -0.025em; margin: 8px 0 12px; }
 .meta { font-size: 0.88rem; color: var(--muted); font-weight: 600; }
 .disclosure {
   background: rgba(37, 99, 235, 0.08);
-  border-left: 4px solid var(--blue);
-  padding: 13px 16px;
+  border-left: 3px solid var(--blue);
+  padding: 12px 16px;
   border-radius: 8px;
   font-size: 0.88rem;
-  color: var(--text);
-  margin: 20px 0 26px;
+  margin: 20px 0 24px;
 }
+.toc-box {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px 20px;
+  margin: 20px 0 28px;
+}
+.toc-box strong { display: block; margin-bottom: 8px; font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--blue); }
+.toc-box ul { margin: 0; padding-left: 18px; }
+.toc-box li { margin-bottom: 4px; font-size: 0.92rem; }
 .article-card h2 {
   margin-top: 34px;
   margin-bottom: 12px;
-  font-size: 1.42rem;
+  font-size: 1.38rem;
   letter-spacing: -0.02em;
   padding-bottom: 6px;
-  border-bottom: 2px solid var(--border);
+  border-bottom: 1px solid var(--border);
 }
-.article-card h3 { margin-top: 24px; margin-bottom: 8px; font-size: 1.15rem; }
+.article-card h3 { margin-top: 24px; margin-bottom: 8px; font-size: 1.14rem; }
 .article-card ul, .article-card ol { padding-left: 22px; }
 .article-card li { margin-bottom: 8px; }
-.article-card img { max-width: 100%; border-radius: 12px; margin: 18px 0; }
 .article-card hr { border: 0; border-top: 1px solid var(--border); margin: 28px 0; }
 blockquote {
   margin: 22px 0;
-  padding: 15px 20px;
-  border-left: 4px solid var(--green);
-  background: rgba(16, 185, 129, 0.1);
-  border-radius: 0 12px 12px 0;
+  padding: 14px 18px;
+  border-left: 3px solid var(--green);
+  background: rgba(16, 185, 129, 0.08);
+  border-radius: 0 10px 10px 0;
   font-weight: 600;
 }
 blockquote p { margin: 0; }
 .table-wrap { overflow-x: auto; margin: 22px 0; border: 1px solid var(--border); border-radius: 12px; }
-table { width: 100%; border-collapse: collapse; font-size: 0.94rem; }
+table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
 th { background: var(--black); color: var(--white); font-weight: 700; padding: 12px 14px; text-align: left; }
 td { border-bottom: 1px solid var(--border); padding: 12px 14px; text-align: left; }
 tr:last-child td { border-bottom: 0; }
@@ -773,9 +664,9 @@ code { background: var(--surface-alt); padding: 2px 6px; border-radius: 5px; fon
   position: absolute;
   top: 10px;
   right: 10px;
-  background: #1e293b;
+  background: #27272a;
   color: #fff;
-  border: 1px solid #334155;
+  border: 1px solid #3f3f46;
   border-radius: 6px;
   padding: 4px 10px;
   font-size: 0.76rem;
@@ -790,7 +681,7 @@ pre {
   border-radius: 12px;
   overflow-x: auto;
   font-size: 0.9rem;
-  border-left: 4px solid var(--red);
+  border-left: 3px solid var(--blue);
   margin: 0;
 }
 pre code { background: transparent; padding: 0; color: inherit; font-weight: 400; }
@@ -798,74 +689,77 @@ pre code { background: transparent; padding: 0; color: inherit; font-weight: 400
 .author-box {
   margin-top: 36px;
   padding: 20px 22px;
-  background: var(--black);
-  color: var(--white);
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
   border-radius: 14px;
   font-size: 0.92rem;
 }
-.author-box strong { display: block; margin-bottom: 4px; color: var(--green); font-size: 1rem; }
-.author-box p { margin: 0; color: #cbd5e1; }
+.author-box strong { display: block; margin-bottom: 4px; color: var(--text); font-size: 1rem; }
+.author-box p { margin: 0; color: var(--muted); }
 .more-guides { margin: 0 0 56px; }
-.more-guides h2 { font-size: 1.28rem; font-weight: 800; margin-bottom: 16px; }
+.more-guides h2 { font-size: 1.24rem; font-weight: 800; margin-bottom: 16px; }
+.grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
 
 /* Back to Top */
 .top-btn {
   position: fixed;
   right: 22px;
   bottom: 22px;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
   border: 0;
-  background: var(--blue);
+  background: var(--black);
   color: #fff;
   font-weight: 800;
-  font-size: 1.1rem;
+  font-size: 1.05rem;
   cursor: pointer;
-  box-shadow: 0 8px 20px rgba(37, 99, 235, 0.35);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
   display: none;
   z-index: 60;
 }
+.top-btn:hover { background: var(--blue); }
 
 /* Footer */
-footer { background: var(--black); color: #cbd5e1; padding: 0 0 32px; font-size: 0.9rem; }
-.footer-inner-wrap { padding-top: 40px; }
+footer { background: var(--black); color: #a1a1aa; padding: 44px 0 32px; font-size: 0.88rem; border-top: 1px solid #27272a; }
 .footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 28px; margin-bottom: 28px; }
-.footer-brand { font-weight: 800; font-size: 1.15rem; color: var(--white); margin-bottom: 8px; }
-.footer-desc { color: #94a3b8; margin: 0; max-width: 340px; font-size: 0.88rem; }
-.footer-col h4 { color: var(--white); margin: 0 0 10px; font-size: 0.88rem; text-transform: uppercase; letter-spacing: 0.05em; }
-.footer-col a { display: block; color: #94a3b8; margin-bottom: 7px; font-size: 0.88rem; }
+.footer-brand { font-weight: 800; font-size: 1.1rem; color: var(--white); margin-bottom: 8px; }
+.footer-desc { color: #71717a; margin: 0; max-width: 340px; }
+.footer-col h4 { color: var(--white); margin: 0 0 10px; font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.05em; }
+.footer-col a { display: block; color: #a1a1aa; margin-bottom: 7px; }
 .footer-col a:hover { color: var(--white); text-decoration: none; }
 .footer-bottom {
-  border-top: 1px solid #1e293b;
+  border-top: 1px solid #27272a;
   padding-top: 18px;
-  color: #64748b;
-  font-size: 0.84rem;
+  color: #71717a;
+  font-size: 0.82rem;
   display: flex;
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 10px;
 }
 
-@media (max-width: 820px) {
-  .hero, .featured-card, .features-band, .footer-grid { grid-template-columns: 1fr; }
-  .hero { padding: 26px 22px; }
-  .article-card { padding: 24px 20px; border-radius: 16px; }
+@media (max-width: 960px) {
+  .stack-row { grid-template-columns: repeat(2, 1fr); }
+  .grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 660px) {
+  .stack-row, .grid, .grid-2, .footer-grid { grid-template-columns: 1fr; }
+  .hero-wrap { padding: 42px 0 38px; }
+  .article-card { padding: 24px 20px; }
+  .nav-links { gap: 12px; font-size: 0.84rem; }
 }
 """
 
 
 def build_js() -> str:
     return """(function () {
-  // 1. Dark/Light Theme Toggle
   const root = document.documentElement;
   const themeBtn = document.getElementById("themeToggle");
-  const saved = localStorage.getItem("site-theme");
-  if (saved === "dark") root.setAttribute("data-theme", "dark");
+  if (localStorage.getItem("site-theme") === "dark") root.setAttribute("data-theme", "dark");
   function syncBtn() {
     if (!themeBtn) return;
-    const isDark = root.getAttribute("data-theme") === "dark";
-    themeBtn.textContent = isDark ? "Light" : "Dark";
+    themeBtn.textContent = root.getAttribute("data-theme") === "dark" ? "Light" : "Dark";
   }
   syncBtn();
   if (themeBtn) {
@@ -878,7 +772,6 @@ def build_js() -> str:
     });
   }
 
-  // 2. Live Search & Category Filter
   const searchInput = document.getElementById("postSearch");
   const filterBtns = document.querySelectorAll(".pill-btn[data-cat]");
   const cards = document.querySelectorAll("#postGrid .card");
@@ -890,9 +783,7 @@ def build_js() -> str:
     cards.forEach(function (card) {
       const cat = (card.getAttribute("data-cat") || "").toLowerCase();
       const text = card.textContent.toLowerCase();
-      const matchCat = activeCat === "all" || cat === activeCat;
-      const matchText = !q || text.includes(q);
-      const show = matchCat && matchText;
+      const show = (activeCat === "all" || cat === activeCat) && (!q || text.includes(q));
       card.style.display = show ? "flex" : "none";
       if (show) visible++;
     });
@@ -910,7 +801,6 @@ def build_js() -> str:
     });
   });
 
-  // 3. Reading Progress Bar & Back to Top
   const progressBar = document.getElementById("readProgress");
   const topBtn = document.getElementById("backToTop");
   window.addEventListener("scroll", function () {
@@ -927,13 +817,12 @@ def build_js() -> str:
     });
   }
 
-  // 4. Share Link & Copy Code Buttons
   const shareBtn = document.getElementById("shareLinkBtn");
   if (shareBtn) {
     shareBtn.addEventListener("click", function () {
       if (navigator.clipboard) {
         navigator.clipboard.writeText(window.location.href);
-        shareBtn.textContent = "Link Copied!";
+        shareBtn.textContent = "Copied!";
         setTimeout(function () { shareBtn.textContent = "Copy Link"; }, 1800);
       }
     });
@@ -949,13 +838,12 @@ def build_js() -> str:
     });
   });
 
-  // 5. Newsletter Box Feedback
   const subForm = document.getElementById("subscribeForm");
   if (subForm) {
     subForm.addEventListener("submit", function (e) {
       e.preventDefault();
       const msg = document.getElementById("subscribeMsg");
-      if (msg) msg.textContent = "Thanks! Weekly updates are available via RSS or bookmarking this page.";
+      if (msg) msg.textContent = "Saved! Follow via RSS or bookmark this page for weekly drops.";
       subForm.reset();
     });
   }
@@ -993,24 +881,20 @@ def render_layout(
   <meta property="og:url" content="{html.escape(canonical)}" />
   <meta property="og:site_name" content="{site_name}" />
   <meta name="twitter:card" content="summary_large_image" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="alternate" type="application/rss+xml" title="{site_name} RSS" href="{base_path}/rss.xml" />
   <link rel="stylesheet" href="{base_path}/style.css?v={version}" />
 </head>
 <body>
   <div class="read-progress" id="readProgress"></div>
-  <div class="top-stripe"></div>
   <header>
     <div class="container nav-inner">
       <a class="brand" href="{home_href}">
-        <span class="brand-badge">{initial}</span>
+        <span class="brand-mark">{initial}</span>
         <span>{site_name}</span>
       </a>
       <div class="nav-right">
         <nav class="nav-links">
-          <a href="{home_href}">Home</a>
+          <a href="{home_href}">Guides</a>
           <a href="{base_path}/about.html">About</a>
           <a href="{base_path}/contact.html">Contact</a>
           <a href="{base_path}/affiliate-disclosure.html">Disclosure</a>
@@ -1019,13 +903,10 @@ def render_layout(
       </div>
     </div>
   </header>
-  <main class="container">
-    {body_html}
-  </main>
+  {body_html}
   <button class="top-btn" id="backToTop" type="button" aria-label="Back to top">&uarr;</button>
   <footer>
-    <div class="top-stripe"></div>
-    <div class="container footer-inner-wrap">
+    <div class="container">
       <div class="footer-grid">
         <div>
           <div class="footer-brand">{site_name}</div>
@@ -1033,7 +914,7 @@ def render_layout(
         </div>
         <div class="footer-col">
           <h4>Explore</h4>
-          <a href="{home_href}">All Stories</a>
+          <a href="{home_href}">All Guides</a>
           <a href="{base_path}/about.html">About Us</a>
           <a href="{base_path}/contact.html">Contact</a>
         </div>
@@ -1046,7 +927,7 @@ def render_layout(
       </div>
       <div class="footer-bottom">
         <span>&copy; {year} {site_name}. All rights reserved.</span>
-        <span>{html.escape(cfg.get('footer_note', 'Independent notes & practical guides.'))}</span>
+        <span>{html.escape(cfg.get('footer_note', 'Simple AI workflows for everyday work.'))}</span>
       </div>
     </div>
   </footer>
@@ -1109,20 +990,20 @@ def main() -> None:
         for r_idx, other in enumerate(posts):
             if other["slug"] == p["slug"]:
                 continue
-            badge_cls = f"badge-{r_idx % 3}"
+            color = PALETTE[r_idx % 3]
             related_cards.append(
                 f"""<article class="card">
-  {card_svg(r_idx, other['category'])}
-  <div class="card-body">
-    <div>
-      <span class="badge {badge_cls}">{html.escape(other['category'])}</span>
-      <h3><a href="{base_path}{other['url']}">{html.escape(other['title'])}</a></h3>
-      <p>{html.escape(other['description'])}</p>
+  <div>
+    <div class="card-top">
+      <span class="icon-box ib-{r_idx % 3}">{category_icon(other['category'], color)}</span>
+      <span class="badge badge-{r_idx % 3}">{html.escape(other['category'])}</span>
     </div>
-    <div class="card-foot">
-      <span>{other['read_mins']} min read</span>
-      <span class="read-more"><a href="{base_path}{other['url']}">Read &rarr;</a></span>
-    </div>
+    <h3><a href="{base_path}{other['url']}">{html.escape(other['title'])}</a></h3>
+    <p>{html.escape(other['description'])}</p>
+  </div>
+  <div class="card-foot">
+    <span>{other['read_mins']} min read</span>
+    <a class="read-link" href="{base_path}{other['url']}">Read &rarr;</a>
   </div>
 </article>"""
             )
@@ -1133,38 +1014,32 @@ def main() -> None:
         if related_cards:
             more_html = f"""<section class="more-guides article-wrap">
   <h2>Keep Reading</h2>
-  <div class="grid">{''.join(related_cards)}</div>
+  <div class="grid-2">{''.join(related_cards)}</div>
 </section>"""
 
         author_name = html.escape(cfg.get("author", cfg["site_name"]))
-        author_bio = html.escape(
-            cfg.get(
-                "author_bio",
-                "Practical comparisons, real-world pricing checks, and straight-to-the-point takeaways.",
-            )
-        )
-        badge_cls = f"badge-{idx % 3}"
-
-        article_html = f"""<div class="article-wrap">
-  <article class="article-card">
-    <div class="article-top-bar">
-      <div class="breadcrumb"><a href="{home_href}">Home</a> &rsaquo; {html.escape(p['category'])}</div>
-      <button class="share-btn" id="shareLinkBtn" type="button">Copy Link</button>
-    </div>
-    <span class="badge {badge_cls}">{html.escape(p['category'])}</span>
-    <h1>{html.escape(p['title'])}</h1>
-    <div class="meta">Updated {html.escape(p['date'])} &bull; {p['read_mins']} min read &bull; {author_name}</div>
-    <div class="article-hero-art">{card_svg(idx, p['category'])}</div>
-    <div class="disclosure">{html.escape(cfg.get('affiliate_notice', ''))}</div>
-    {toc_html}
-    {content_html}
-    <div class="author-box">
-      <strong>{author_name}</strong>
-      <p>{author_bio}</p>
-    </div>
-  </article>
-</div>
-{more_html}"""
+        author_bio = html.escape(cfg.get("author_bio", ""))
+        article_html = f"""<main class="container">
+  <div class="article-wrap">
+    <article class="article-card">
+      <div class="article-top-bar">
+        <div class="breadcrumb"><a href="{home_href}">Home</a> &rsaquo; {html.escape(p['category'])}</div>
+        <button class="share-btn" id="shareLinkBtn" type="button">Copy Link</button>
+      </div>
+      <span class="badge badge-{idx % 3}">{html.escape(p['category'])}</span>
+      <h1>{html.escape(p['title'])}</h1>
+      <div class="meta">Updated {html.escape(p['date'])} &bull; {p['read_mins']} min read &bull; {author_name}</div>
+      <div class="disclosure">{html.escape(cfg.get('affiliate_notice', ''))}</div>
+      {toc_html}
+      {content_html}
+      <div class="author-box">
+        <strong>{author_name}</strong>
+        <p>{author_bio}</p>
+      </div>
+    </article>
+  </div>
+  {more_html}
+</main>"""
 
         full_html = render_layout(
             cfg,
@@ -1178,31 +1053,11 @@ def main() -> None:
         )
         (OUT_DIR / "posts" / f"{p['slug']}.html").write_text(full_html, encoding="utf-8")
 
-    # Featured card (latest post)
-    featured_html = ""
-    if posts:
-        fp = posts[0]
-        featured_html = f"""<section class="featured-card">
-  <div class="featured-art">{card_svg(0, fp['category'])}</div>
-  <div class="featured-body">
-    <div>
-      <div class="featured-tag">Featured Story</div>
-      <h2><a href="{base_path}{fp['url']}">{html.escape(fp['title'])}</a></h2>
-      <p>{html.escape(fp['description'])}</p>
-    </div>
-    <div class="card-foot">
-      <span>{html.escape(fp['date'])} &bull; {fp['read_mins']} min read</span>
-      <span class="read-more"><a href="{base_path}{fp['url']}">Read Guide &rarr;</a></span>
-    </div>
-  </div>
-</section>"""
-
-    # Category filter pills
     categories: list[str] = []
     for p in posts:
         if p["category"] not in categories:
             categories.append(p["category"])
-    cat_pills = ['<button class="pill-btn active" type="button" data-cat="all">All</button>']
+    cat_pills = ['<button class="pill-btn active" type="button" data-cat="all">All Guides</button>']
     for c in categories:
         cat_pills.append(
             f'<button class="pill-btn" type="button" data-cat="{html.escape(c.lower())}">{html.escape(c)}</button>'
@@ -1210,87 +1065,83 @@ def main() -> None:
 
     cards = []
     for idx, p in enumerate(posts):
-        badge_cls = f"badge-{idx % 3}"
+        color = PALETTE[idx % 3]
         cards.append(
             f"""<article class="card" data-cat="{html.escape(p['category'].lower())}">
-  {card_svg(idx, p['category'])}
-  <div class="card-body">
-    <div>
-      <span class="badge {badge_cls}">{html.escape(p['category'])}</span>
-      <h3><a href="{base_path}{p['url']}">{html.escape(p['title'])}</a></h3>
-      <p>{html.escape(p['description'])}</p>
+  <div>
+    <div class="card-top">
+      <span class="icon-box ib-{idx % 3}">{category_icon(p['category'], color)}</span>
+      <span class="badge badge-{idx % 3}">{html.escape(p['category'])}</span>
     </div>
-    <div class="card-foot">
-      <span>{html.escape(p['date'])} &bull; {p['read_mins']} min read</span>
-      <span class="read-more"><a href="{base_path}{p['url']}">Read &rarr;</a></span>
-    </div>
+    <h3><a href="{base_path}{p['url']}">{html.escape(p['title'])}</a></h3>
+    <p>{html.escape(p['description'])}</p>
+  </div>
+  <div class="card-foot">
+    <span>{html.escape(p['date'])} &bull; {p['read_mins']} min read</span>
+    <a class="read-link" href="{base_path}{p['url']}">Read &rarr;</a>
   </div>
 </article>"""
         )
 
-    hero_pill = html.escape(cfg.get("hero_badge", "Reviews & Guides"))
-    trust_items = cfg.get("trust_items", ["Practical Picks", "No Sponsored Rankings", "Clear Comparisons"])
-    trust_html = "".join(
-        f'<span class="trust-chip c-{i % 3}">{html.escape(t)}</span>'
-        for i, t in enumerate(trust_items)
-    )
-
-    index_body = f"""<section class="hero">
-  <div>
-    <span class="hero-pill">{hero_pill}</span>
+    index_body = f"""<section class="hero-wrap">
+  <div class="container hero-inner">
+    <div class="hero-badge"><span class="hero-dot"></span>{html.escape(cfg.get('hero_badge', 'AI Tools & Workflows'))}</div>
     <h1>{html.escape(cfg['tagline'])}</h1>
     <p>{html.escape(cfg['description'])}</p>
-    <div class="hero-actions">
-      <a class="btn-primary" href="#browse">Browse Guides</a>
-      <a class="btn-ghost" href="{base_path}/about.html">How We Review</a>
+    <div class="hero-search-box">
+      <input id="postSearch" type="search" placeholder="Search tools, prompts, or workflows..." aria-label="Search guides" />
+      <span class="hero-search-tag">Instant Filter</span>
     </div>
-    <div class="trust-strip">
-      {trust_html}
+    <div class="hero-pills">
+      {''.join(cat_pills)}
     </div>
   </div>
-  <div class="hero-graphic">
-    {hero_svg(cfg['site_name'])}
-  </div>
 </section>
-{featured_html}
-<section id="browse" class="controls-bar">
-  <input class="search-input" id="postSearch" type="search" placeholder="Search guides, topics, or keywords..." aria-label="Search articles" />
-  <div class="filter-pills">
-    {''.join(cat_pills)}
+<main class="container">
+  <div class="section-label">
+    <h2>Starter Free AI Stack</h2>
+    <span>Popular Picks</span>
   </div>
-</section>
-<section class="grid" id="postGrid">
-  {''.join(cards) if cards else '<p>No posts published yet.</p>'}
-</section>
-<p id="noResults" style="display:none; text-align:center; color:var(--muted); margin-bottom:48px;">No matching articles found. Try another keyword.</p>
-<section class="features-band">
-  <div class="feat-card">
-    <span class="feat-dot" style="background:var(--blue);">1</span>
-    <h3>Clear Comparisons</h3>
-    <p>Side-by-side specs and honest trade-offs so you can pick faster.</p>
+  <section class="stack-row">
+    <a class="stack-item" href="{base_path}/posts/perplexity-vs-chatgpt-for-research.html">
+      <div class="stack-top"><span class="stack-name">Perplexity</span><span class="tier-tag tier-blue">Free Tier</span></div>
+      <p class="stack-desc">Fast web research with clickable source links.</p>
+    </a>
+    <a class="stack-item" href="{base_path}/posts/chatgpt-prompts-for-resume-and-cover-letter.html">
+      <div class="stack-top"><span class="stack-name">ChatGPT / Claude</span><span class="tier-tag tier-free">Free Tier</span></div>
+      <p class="stack-desc">Drafting, brainstorming, and structured writing.</p>
+    </a>
+    <a class="stack-item" href="{base_path}/posts/ai-tools-for-students-studying.html">
+      <div class="stack-top"><span class="stack-name">NotebookLM</span><span class="tier-tag tier-free">100% Free</span></div>
+      <p class="stack-desc">Ask questions grounded in your own PDFs &amp; notes.</p>
+    </a>
+    <a class="stack-item" href="{base_path}/posts/automate-gmail-and-sheets-with-ai.html">
+      <div class="stack-top"><span class="stack-name">Make.com</span><span class="tier-tag tier-red">1,000 Ops/mo</span></div>
+      <p class="stack-desc">Connect Gmail, Drive, and Sheets without code.</p>
+    </a>
+  </section>
+
+  <div class="section-label">
+    <h2>Latest Guides &amp; Playbooks</h2>
+    <span>{len(posts)} Published</span>
   </div>
-  <div class="feat-card">
-    <span class="feat-dot" style="background:var(--green);">2</span>
-    <h3>Zero Sponsored Bias</h3>
-    <p>No paid rankings or brand-scripted reviews—just practical value.</p>
-  </div>
-  <div class="feat-card">
-    <span class="feat-dot" style="background:var(--red);">3</span>
-    <h3>Updated Regularly</h3>
-    <p>Guides are refreshed as pricing, models, and tools change.</p>
-  </div>
-</section>
-<section class="subscribe-box">
-  <div>
-    <h2>Stay in the Loop</h2>
-    <p>Get notified when new comparisons and guides drop.</p>
-    <div class="subscribe-msg" id="subscribeMsg"></div>
-  </div>
-  <form class="subscribe-form" id="subscribeForm">
-    <input type="email" placeholder="you@example.com" required aria-label="Email address" />
-    <button type="submit">Notify Me</button>
-  </form>
-</section>"""
+  <section class="grid" id="postGrid">
+    {''.join(cards)}
+  </section>
+  <p id="noResults" style="display:none; text-align:center; color:var(--muted); margin-bottom:48px;">No matching guides found. Try another keyword.</p>
+
+  <section class="subscribe-box">
+    <div>
+      <h2>Get Weekly Workflow Drops</h2>
+      <p>Practical prompts and free tool roundups—zero spam.</p>
+      <div class="subscribe-msg" id="subscribeMsg"></div>
+    </div>
+    <form class="subscribe-form" id="subscribeForm">
+      <input type="email" placeholder="you@example.com" required aria-label="Email address" />
+      <button type="submit">Notify Me</button>
+    </form>
+  </section>
+</main>"""
 
     (OUT_DIR / "index.html").write_text(
         render_layout(
@@ -1314,7 +1165,7 @@ def main() -> None:
             title = meta.get("title") or slug.replace("-", " ").title()
             desc = meta.get("description") or cfg["description"]
             page_html, _ = md_to_html(body, base_path)
-            body_html = f'<div class="article-wrap"><article class="article-card"><h1>{html.escape(title)}</h1>{page_html}</article></div>'
+            body_html = f'<main class="container"><div class="article-wrap"><article class="article-card"><h1>{html.escape(title)}</h1>{page_html}</article></div></main>'
             url_path = f"/{slug}.html"
             (OUT_DIR / f"{slug}.html").write_text(
                 render_layout(
