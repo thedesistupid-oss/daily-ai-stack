@@ -120,4 +120,39 @@
       }
     });
   });
+
+  // Interactive Prompt Builder
+  const pbTask = document.getElementById("pbTask");
+  const pbTone = document.getElementById("pbTone");
+  const pbInput = document.getElementById("pbInput");
+  const pbOut = document.getElementById("pbOutText");
+  const pbCopy = document.getElementById("pbCopyBtn");
+  function updatePrompt() {
+    if (!pbTask || !pbTone || !pbInput || !pbOut) return;
+    const task = pbTask.value;
+    const tone = pbTone.value;
+    const ctx = pbInput.value.trim() || "[paste your topic or rough notes here]";
+    const templates = {
+      email: "Write a " + tone + " email reply about: " + ctx + ". Keep it under 120 words, skip corporate fluff, and end with one clear next step.",
+      resume: "Rewrite this into 3 crisp, action-oriented resume bullets: " + ctx + ". Use strong verbs and mark missing numbers as [Add Metric].",
+      summary: "Summarize this in 5 plain-English bullet points with key takeaways and action items: " + ctx + ". Tone: " + tone + ".",
+      excel: "Give me the exact Excel / Google Sheets formula for: " + ctx + ". Explain how it works in 2 short sentences."
+    };
+    pbOut.textContent = (templates[task] || templates.email) + "\n\nAvoid buzzwords like delve, elevate, or game-changer.";
+  }
+  if (pbTask && pbTone && pbInput) {
+    pbTask.addEventListener("change", updatePrompt);
+    pbTone.addEventListener("change", updatePrompt);
+    pbInput.addEventListener("input", updatePrompt);
+    updatePrompt();
+  }
+  if (pbCopy && pbOut) {
+    pbCopy.addEventListener("click", function () {
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(pbOut.textContent);
+        pbCopy.textContent = "Copied!";
+        setTimeout(function () { pbCopy.textContent = "Copy Prompt"; }, 1600);
+      }
+    });
+  }
 })();

@@ -571,6 +571,24 @@ html[data-theme="dark"] .f-btn.active-dark { background: var(--blue); border-col
 .bg-red { background: var(--red); }
 .bg-ink { background: #0B1120; }
 
+/* Prompt Builder */
+.pb-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 14px; }
+.pb-field label { display: block; font-size: 0.78rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 6px; }
+.pb-field select, .pb-field input {
+  width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border);
+  background: var(--surface-alt); color: var(--ink); font-family: inherit; font-size: 0.92rem; outline: none;
+}
+.pb-field select:focus, .pb-field input:focus { border-color: var(--blue); }
+.pb-output {
+  background: #0B1120; color: #F8FAFC; border-radius: 12px; padding: 16px 18px;
+  font-family: "JetBrains Mono", monospace; font-size: 0.84rem; line-height: 1.55;
+  position: relative; white-space: pre-wrap; border-left: 4px solid var(--green);
+}
+.pb-copy {
+  position: absolute; top: 10px; right: 10px; background: var(--blue); color: #fff;
+  border: 0; border-radius: 7px; padding: 5px 12px; font-size: 0.76rem; font-weight: 700; cursor: pointer;
+}
+
 /* FAQ */
 .faq-item {
   background: var(--surface); border: 1px solid var(--border); border-radius: 14px; margin-bottom: 10px; overflow: hidden;
@@ -651,7 +669,7 @@ footer { background: var(--footer-bg); color: #94A3B8; padding: 42px 0 30px; fon
   .nav-center { display: none; }
 }
 @media (max-width: 680px) {
-  .hero-grid, .grid-3, .grid-2, .finder-row-4, .footer-grid { grid-template-columns: 1fr; }
+  .hero-grid, .grid-3, .grid-2, .finder-row-4, .pb-grid, .footer-grid { grid-template-columns: 1fr; }
   .article-card { padding: 24px 18px; }
 }
 """
@@ -780,6 +798,41 @@ def build_js(base_path: str) -> str:
       }}
     }});
   }});
+
+  // Interactive Prompt Builder
+  const pbTask = document.getElementById("pbTask");
+  const pbTone = document.getElementById("pbTone");
+  const pbInput = document.getElementById("pbInput");
+  const pbOut = document.getElementById("pbOutText");
+  const pbCopy = document.getElementById("pbCopyBtn");
+  function updatePrompt() {{
+    if (!pbTask || !pbTone || !pbInput || !pbOut) return;
+    const task = pbTask.value;
+    const tone = pbTone.value;
+    const ctx = pbInput.value.trim() || "[paste your topic or rough notes here]";
+    const templates = {{
+      email: "Write a " + tone + " email reply about: " + ctx + ". Keep it under 120 words, skip corporate fluff, and end with one clear next step.",
+      resume: "Rewrite this into 3 crisp, action-oriented resume bullets: " + ctx + ". Use strong verbs and mark missing numbers as [Add Metric].",
+      summary: "Summarize this in 5 plain-English bullet points with key takeaways and action items: " + ctx + ". Tone: " + tone + ".",
+      excel: "Give me the exact Excel / Google Sheets formula for: " + ctx + ". Explain how it works in 2 short sentences."
+    }};
+    pbOut.textContent = (templates[task] || templates.email) + "\\n\\nAvoid buzzwords like delve, elevate, or game-changer.";
+  }}
+  if (pbTask && pbTone && pbInput) {{
+    pbTask.addEventListener("change", updatePrompt);
+    pbTone.addEventListener("change", updatePrompt);
+    pbInput.addEventListener("input", updatePrompt);
+    updatePrompt();
+  }}
+  if (pbCopy && pbOut) {{
+    pbCopy.addEventListener("click", function () {{
+      if (navigator.clipboard) {{
+        navigator.clipboard.writeText(pbOut.textContent);
+        pbCopy.textContent = "Copied!";
+        setTimeout(function () {{ pbCopy.textContent = "Copy Prompt"; }}, 1600);
+      }}
+    }});
+  }}
 }})();
 """
 
@@ -793,6 +846,7 @@ def render_layout(
     version: int,
     og_type: str = "website",
     base_path: str = "",
+    schema_json: str = "",
 ) -> str:
     site_name = html.escape(cfg["site_name"])
     safe_title = html.escape(title)
@@ -836,6 +890,7 @@ def render_layout(
   <link rel="stylesheet" href="{base_path}/style.css?v={version}" />
   {ga_tag}
   {adsense_tag}
+  {f'<script type="application/ld+json">{schema_json}</script>' if schema_json else ''}
 </head>
 <body>
   <div class="read-progress" id="readProgress"></div>
@@ -852,6 +907,7 @@ def render_layout(
       <nav class="nav-center">
         <a class="nav-pill active" href="{home_href}">Home</a>
         <a class="nav-pill" href="{home_href}#finder">Tool Finder</a>
+        <a class="nav-pill" href="{home_href}#prompt-builder">Prompt Builder</a>
         <a class="nav-pill" href="{home_href}#library">Guides</a>
         <a class="nav-pill" href="{base_path}/about.html">About</a>
       </nav>
@@ -1002,6 +1058,17 @@ def main() -> None:
   </div>
 </main>"""
 
+        article_schema = json.dumps(
+            {
+                "@context": "https://schema.org",
+                "@type": "Article",
+                "headline": p["title"],
+                "description": p["description"],
+                "datePublished": p["date"],
+                "author": {"@type": "Organization", "name": cfg.get("author", cfg["site_name"])},
+                "mainEntityOfPage": f"{base_url}{p['url']}",
+            }
+        )
         full_html = render_layout(
             cfg,
             title=f"{p['title']} | {cfg['site_name']}",
@@ -1011,6 +1078,7 @@ def main() -> None:
             version=version,
             og_type="article",
             base_path=base_path,
+            schema_json=article_schema,
         )
         (OUT_DIR / "posts" / f"{p['slug']}.html").write_text(full_html, encoding="utf-8")
 
@@ -1113,7 +1181,46 @@ def main() -> None:
   </div>
 </section>
 
-<section class="band-ivory">
+<section id="prompt-builder" class="band-ivory">
+  <div class="container">
+    <div class="sec-header">
+      <span class="sec-tag tag-blue">⚡ Free Mini-Tool</span>
+      <h2>Instant Human-Tone Prompt Builder</h2>
+      <p>Build a clean, buzzword-free prompt for ChatGPT, Claude, or Gemini in seconds.</p>
+    </div>
+    <div class="finder-box">
+      <div class="pb-grid">
+        <div class="pb-field">
+          <label for="pbTask">Task Type</label>
+          <select id="pbTask">
+            <option value="email">Write a Crisp Email Reply</option>
+            <option value="resume">Rewrite Resume Bullet Points</option>
+            <option value="summary">Summarize Notes / Article</option>
+            <option value="excel">Write Excel / Sheets Formula</option>
+          </select>
+        </div>
+        <div class="pb-field">
+          <label for="pbTone">Tone</label>
+          <select id="pbTone">
+            <option value="direct and natural">Direct &amp; Natural</option>
+            <option value="friendly and clear">Friendly &amp; Clear</option>
+            <option value="concise executive">Concise Executive</option>
+          </select>
+        </div>
+      </div>
+      <div class="pb-field" style="margin-bottom:14px;">
+        <label for="pbInput">Your Topic or Rough Notes</label>
+        <input id="pbInput" type="text" placeholder="e.g. Follow up with client about Friday invoice..." />
+      </div>
+      <div class="pb-output">
+        <button class="pb-copy" id="pbCopyBtn" type="button">Copy Prompt</button>
+        <span id="pbOutText"></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band-white">
   <div class="container">
     <div class="sec-header">
       <span class="sec-tag tag-red">💡 Quick Answers</span>
@@ -1130,6 +1237,15 @@ def main() -> None:
   </div>
 </section>"""
 
+    site_schema = json.dumps(
+        {
+            "@context": "https://schema.org",
+            "@type": "WebSite",
+            "name": cfg["site_name"],
+            "url": f"{base_url}/",
+            "description": cfg["description"],
+        }
+    )
     (OUT_DIR / "index.html").write_text(
         render_layout(
             cfg,
@@ -1139,6 +1255,7 @@ def main() -> None:
             body_html=index_body,
             version=version,
             base_path=base_path,
+            schema_json=site_schema,
         ),
         encoding="utf-8",
     )
