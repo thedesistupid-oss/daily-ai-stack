@@ -12,5 +12,7 @@
   "contact_email": "thedesistupid+ai@gmail.com",
   "accent_color": "#7c3aed",
   "posts_per_page": 12,
+  "ga_id": "",
+  "adsense_id": "",
   "affiliate_notice": "Note: A few software links may be affiliate links, meaning we can earn a small referral fee at no extra cost to you."
 }

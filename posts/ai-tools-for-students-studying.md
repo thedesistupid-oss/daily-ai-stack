@@ -31,5 +31,5 @@ Helpful for catching passive voice, awkward phrasing, and basic grammar mistakes
 ## 5. YouTube Transcript + AI Summarizer
 Before watching a 45-minute lecture video, copy the transcript and ask AI for a **5-bullet outline with timestamps** so you can jump straight to the section you actually need.
 
-## Bottom Line
-Stick to **NotebookLM** for your own PDFs and **Perplexity** for quick explanations—two free tools cover 90% of student workflows.
+## Which Two to Start With
+Use **NotebookLM** for your own PDFs and **Perplexity** for quick explanations—two free tools cover 90% of student workflows.

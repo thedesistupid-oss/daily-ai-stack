@@ -28,5 +28,5 @@ Trying 20 tools at once leads to overwhelm. Start with just **three**:
 2. **One Writing Assistant:** Paste rough bullet points and ask it to turn them into a clean email or structured outline.
 3. **One Visual Tool (Canva):** Create clean headers, comparison graphics, or slides in minutes.
 
-## Rule of Thumb for AI Output
-Always treat AI output as a **first draft**. Spend 2 minutes checking facts, numbers, and tone before hitting send or publish.
+## One Quick Habit
+Treat AI output as a **first draft**. Spend 2 minutes checking facts, numbers, and tone before hitting send or publish.

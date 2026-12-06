@@ -10,6 +10,7 @@ import datetime as dt
 import html
 import json
 import re
+import shutil
 import time
 from pathlib import Path
 from urllib.parse import urlparse
@@ -18,6 +19,7 @@ ROOT = Path(__file__).parent
 CONFIG_PATH = ROOT / "config.json"
 POSTS_DIR = ROOT / "posts"
 PAGES_DIR = ROOT / "pages"
+IMAGES_DIR = ROOT / "images"
 OUT_DIR = ROOT / "docs"
 
 ACCENT_CLASSES = ["top-blue", "top-green", "top-red"]
@@ -55,11 +57,14 @@ def inline_md(text: str, base_path: str = "") -> str:
     """Convert inline Markdown (links, bold, italic, code) to HTML."""
     escaped = html.escape(text, quote=False)
     escaped = re.sub(r"`([^`]+)`", r"<code>\1</code>", escaped)
-    escaped = re.sub(
-        r"!\[([^\]]*)\]\(([^)]+)\)",
-        r'<img src="\2" alt="\1" loading="lazy" />',
-        escaped,
-    )
+
+    def _img_repl(match: re.Match) -> str:
+        alt, src = match.group(1), match.group(2)
+        if src.startswith("/"):
+            src = f"{base_path}{src}"
+        return f'<img src="{src}" alt="{alt}" loading="lazy" style="max-width:100%;border-radius:12px;margin:16px 0;" />'
+
+    escaped = re.sub(r"!\[([^\]]*)\]\(([^)]+)\)", _img_repl, escaped)
 
     def _link_repl(match: re.Match) -> str:
         label, url = match.group(1), match.group(2)
@@ -794,6 +799,21 @@ def render_layout(
     safe_desc = html.escape(description)
     year = dt.date.today().year
     home_href = f"{base_path}/" if base_path else "/"
+    ga_id = cfg.get("ga_id", "").strip()
+    adsense_id = cfg.get("adsense_id", "").strip()
+    ga_tag = ""
+    if ga_id:
+        ga_tag = (
+            f'<script async src="https://www.googletagmanager.com/gtag/js?id={html.escape(ga_id)}"></script>\n'
+            f'  <script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments);}}'
+            f'gtag("js",new Date());gtag("config","{html.escape(ga_id)}");</script>'
+        )
+    adsense_tag = ""
+    if adsense_id:
+        adsense_tag = (
+            f'<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={html.escape(adsense_id)}" '
+            f'crossorigin="anonymous"></script>'
+        )
     return f"""<!DOCTYPE html>
 <html lang="{html.escape(cfg.get('language', 'en'))}">
 <head>
@@ -814,6 +834,8 @@ def render_layout(
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
   <link rel="alternate" type="application/rss+xml" title="{site_name} RSS" href="{base_path}/rss.xml" />
   <link rel="stylesheet" href="{base_path}/style.css?v={version}" />
+  {ga_tag}
+  {adsense_tag}
 </head>
 <body>
   <div class="read-progress" id="readProgress"></div>
@@ -887,7 +909,13 @@ def main() -> None:
     (OUT_DIR / "favicon.svg").write_text(favicon_svg(), encoding="utf-8")
     (OUT_DIR / "style.css").write_text(build_css(), encoding="utf-8")
     (OUT_DIR / "app.js").write_text(build_js(base_path), encoding="utf-8")
+    if IMAGES_DIR.exists():
+        dest_images = OUT_DIR / "images"
+        if dest_images.exists():
+            shutil.rmtree(dest_images)
+        shutil.copytree(IMAGES_DIR, dest_images)
 
+    today_iso = dt.date.today().isoformat()
     posts: list[dict] = []
     if POSTS_DIR.exists():
         for md_file in sorted(POSTS_DIR.glob("*.md")):
@@ -895,7 +923,10 @@ def main() -> None:
             meta, body = parse_frontmatter(raw)
             slug = meta.get("slug") or md_file.stem
             title = meta.get("title") or slug.replace("-", " ").title()
-            date_str = meta.get("date") or dt.date.today().isoformat()
+            date_str = meta.get("date") or today_iso
+            if date_str > today_iso:
+                print(f"Skipping scheduled post ({date_str}): {md_file.name}")
+                continue
             desc = meta.get("description") or cfg["description"]
             category = meta.get("category") or "Guides"
             read_mins = estimate_reading_time(body)
