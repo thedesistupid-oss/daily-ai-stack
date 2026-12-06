@@ -1,12 +1,16 @@
 {
   "site_name": "DailyAI Stack",
-  "tagline": "Practical AI Tools & Workflows for Everyday Work",
-  "description": "Step-by-step tutorials, free AI tool roundups, and copy-paste prompts to save hours every week.",
+  "tagline": "Practical AI Tools & Workflows That Save Time",
+  "description": "Step-by-step tutorials, free tool roundups, and copy-paste prompts built for real daily work.",
+  "hero_badge": "AI Tools & Workflows",
+  "trust_items": ["Free Tools First", "Tested Prompts", "No Tech Jargon"],
+  "footer_note": "Simple AI workflows for everyday work.",
   "base_url": "https://thedesistupid-oss.github.io/daily-ai-stack",
   "language": "en",
-  "author": "Editorial Team",
+  "author": "Stack Notes",
+  "author_bio": "Sharing practical AI workflows, tested prompts, and tools worth keeping in your daily routine.",
   "contact_email": "thedesistupid+ai@gmail.com",
   "accent_color": "#7c3aed",
   "posts_per_page": 12,
-  "affiliate_notice": "Disclosure: Some links to AI software and productivity tools are affiliate links. We may earn a commission at no extra cost to you."
+  "affiliate_notice": "Note: A few software links may be affiliate links, meaning we can earn a small referral fee at no extra cost to you."
 }
