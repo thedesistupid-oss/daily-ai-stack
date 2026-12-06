@@ -220,9 +220,7 @@ def estimate_reading_time(text: str) -> int:
 
 
 def build_css() -> str:
-    return """@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap');
-
-:root {
+    return """:root {
   --ivory: #FAF9F6;
   --white: #FFFFFF;
   --ink: #0B1120;
@@ -266,6 +264,9 @@ body {
 a { color: var(--blue); text-decoration: none; }
 a:hover { text-decoration: underline; }
 .mono { font-family: "JetBrains Mono", ui-monospace, monospace; }
+h1, h2, h3, h4, h5, h6, .brand-title, .preview-title, .metric-val {
+  font-family: "Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
 .container { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
 .article-wrap { max-width: 820px; margin: 0 auto; }
 
@@ -1198,6 +1199,9 @@ def render_layout(
   <meta property="og:url" content="{html.escape(canonical)}" />
   <meta property="og:site_name" content="{site_name}" />
   <meta name="twitter:card" content="summary_large_image" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
   <link rel="alternate" type="application/rss+xml" title="{site_name} RSS" href="{base_path}/rss.xml" />
   <link rel="stylesheet" href="{base_path}/style.css?v={version}" />
 </head>
