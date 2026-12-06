@@ -134,21 +134,21 @@
     }
     const l = text.toLowerCase();
     if (/(email|mail|reply|boss|client|leave|follow up|apology|cold)/.test(l)) {
-      return "Act as an experienced communicator.\n\nTask: Write a clear, natural email for this situation:\n"" + text + ""\n\nRules:\n- Keep it under 130 words\n- Sound polite, direct, and human (no corporate clichés)\n- End with one clear next step\n- Give me 2 subject line options.";
+      return "Act as an experienced communicator.\n\nTask: Write a clear, natural email for this situation:\n'" + text + "'\n\nRules:\n- Keep it under 130 words\n- Sound polite, direct, and human (no corporate clichés)\n- End with one clear next step\n- Give me 2 subject line options.";
     }
     if (/(resume|cv|cover letter|job|interview|linkedin)/.test(l)) {
-      return "Act as a senior hiring manager and career coach.\n\nTask: Help me with this career request:\n"" + text + ""\n\nRules:\n- Focus on measurable outcomes and strong action verbs\n- Never invent fake numbers (use [Add Metric] where needed)\n- Keep language crisp, ATS-friendly, and free of buzzwords.";
+      return "Act as a senior hiring manager and career coach.\n\nTask: Help me with this career request:\n'" + text + "'\n\nRules:\n- Focus on measurable outcomes and strong action verbs\n- Never invent fake numbers (use [Add Metric] where needed)\n- Keep language crisp, ATS-friendly, and free of buzzwords.";
     }
     if (/(excel|sheet|formula|python|code|script|sql|html|css|js|bug|debug)/.test(l)) {
-      return "Act as a senior software and spreadsheet engineer.\n\nTask: Solve this accurately:\n"" + text + ""\n\nRules:\n- Give the exact working formula or clean code first\n- Explain how it works in 3 short bullet points\n- Point out 1 common edge case or mistake to avoid.";
+      return "Act as a senior software and spreadsheet engineer.\n\nTask: Solve this accurately:\n'" + text + "'\n\nRules:\n- Give the exact working formula or clean code first\n- Explain how it works in 3 short bullet points\n- Point out 1 common edge case or mistake to avoid.";
     }
     if (/(youtube|video|reel|blog|article|script|post|caption|tweet|thread)/.test(l)) {
-      return "Act as a sharp content editor.\n\nTask: Create engaging material for:\n"" + text + ""\n\nRules:\n- Start with a strong hook in the very first sentence\n- Use short paragraphs and concrete examples\n- Ban generic AI words (delve, tapestry, elevate, game-changer, unlock).";
+      return "Act as a sharp content editor.\n\nTask: Create engaging material for:\n'" + text + "'\n\nRules:\n- Start with a strong hook in the very first sentence\n- Use short paragraphs and concrete examples\n- Ban generic AI words (delve, tapestry, elevate, game-changer, unlock).";
     }
     if (/(study|exam|notes|summarize|summary|pdf|learn|explain|homework)/.test(l)) {
-      return "Act as a patient, clear tutor.\n\nTask: Teach or summarize this topic:\n"" + text + ""\n\nRules:\n- Explain in plain English with one real-world example\n- Break it into 5 quick bullet takeaways\n- End with 3 short self-test questions so I can check my understanding.";
+      return "Act as a patient, clear tutor.\n\nTask: Teach or summarize this topic:\n'" + text + "'\n\nRules:\n- Explain in plain English with one real-world example\n- Break it into 5 quick bullet takeaways\n- End with 3 short self-test questions so I can check my understanding.";
     }
-    return "Act as a practical domain expert.\n\nGoal: "" + text + ""\n\nPlease deliver:\n1. A clear, step-by-step plan or direct answer\n2. Concrete examples I can apply immediately\n3. Any common pitfalls to avoid\n\nStyle: Direct, plain English, zero fluff or generic buzzwords.";
+    return "Act as a practical domain expert.\n\nGoal: '" + text + "'\n\nPlease deliver:\n1. A clear, step-by-step plan or direct answer\n2. Concrete examples I can apply immediately\n3. Any common pitfalls to avoid\n\nStyle: Direct, plain English, zero fluff or generic buzzwords.";
   }
 
   if (mpbBtn && mpbInput && mpbOut) {
