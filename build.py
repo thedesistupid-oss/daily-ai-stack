@@ -571,23 +571,44 @@ html[data-theme="dark"] .f-btn.active-dark { background: var(--blue); border-col
 .bg-red { background: var(--red); }
 .bg-ink { background: #0B1120; }
 
-/* Prompt Builder */
-.pb-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 14px; }
-.pb-field label { display: block; font-size: 0.78rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 6px; }
-.pb-field select, .pb-field input {
-  width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border);
-  background: var(--surface-alt); color: var(--ink); font-family: inherit; font-size: 0.92rem; outline: none;
+/* Magic Prompt Builder */
+.mpb-wrap { display: flex; flex-direction: column; gap: 16px; }
+.mpb-input {
+  width: 100%; min-height: 92px; padding: 14px 16px; border-radius: 14px;
+  border: 1px solid var(--border); background: var(--surface-alt); color: var(--ink);
+  font-family: inherit; font-size: 0.96rem; resize: vertical; outline: none; line-height: 1.5;
 }
-.pb-field select:focus, .pb-field input:focus { border-color: var(--blue); }
+.mpb-input:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(0, 82, 204, 0.12); }
+.mpb-star-row { display: flex; justify-content: center; align-items: center; }
+@keyframes starGlow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.45), 0 8px 24px rgba(5, 150, 105, 0.3); transform: scale(1); }
+  50% { box-shadow: 0 0 22px 4px rgba(16, 185, 129, 0.55), 0 10px 28px rgba(37, 99, 235, 0.4); transform: scale(1.03); }
+}
+@keyframes starTwinkle {
+  0%, 100% { transform: rotate(0deg) scale(1); }
+  50% { transform: rotate(15deg) scale(1.18); }
+}
+.magic-star-btn {
+  display: inline-flex; align-items: center; gap: 10px;
+  background: linear-gradient(135deg, #0052CC 0%, #059669 55%, #EF4444 100%);
+  color: #FFFFFF; border: 0; border-radius: 999px; padding: 13px 28px;
+  font-family: "Plus Jakarta Sans", sans-serif; font-size: 0.96rem; font-weight: 800;
+  cursor: pointer; animation: starGlow 2.4s infinite ease-in-out;
+  transition: filter 0.15s ease;
+}
+.magic-star-btn:hover { filter: brightness(1.08); }
+.magic-star-icon { display: inline-flex; animation: starTwinkle 2s infinite ease-in-out; font-size: 1.15rem; }
 .pb-output {
-  background: #0B1120; color: #F8FAFC; border-radius: 12px; padding: 16px 18px;
-  font-family: "JetBrains Mono", monospace; font-size: 0.84rem; line-height: 1.55;
+  background: #0B1120; color: #F8FAFC; border-radius: 14px; padding: 18px 20px;
+  font-family: "JetBrains Mono", monospace; font-size: 0.85rem; line-height: 1.6;
   position: relative; white-space: pre-wrap; border-left: 4px solid var(--green);
+  min-height: 110px;
 }
 .pb-copy {
-  position: absolute; top: 10px; right: 10px; background: var(--blue); color: #fff;
-  border: 0; border-radius: 7px; padding: 5px 12px; font-size: 0.76rem; font-weight: 700; cursor: pointer;
+  position: absolute; top: 12px; right: 12px; background: var(--blue); color: #fff;
+  border: 0; border-radius: 8px; padding: 6px 13px; font-size: 0.78rem; font-weight: 700; cursor: pointer;
 }
+.pb-copy:hover { background: #003E99; }
 
 /* FAQ */
 .faq-item {
@@ -799,35 +820,49 @@ def build_js(base_path: str) -> str:
     }});
   }});
 
-  // Interactive Prompt Builder
-  const pbTask = document.getElementById("pbTask");
-  const pbTone = document.getElementById("pbTone");
-  const pbInput = document.getElementById("pbInput");
-  const pbOut = document.getElementById("pbOutText");
+  // Magic Prompt Builder
+  const mpbInput = document.getElementById("mpbInput");
+  const mpbBtn = document.getElementById("mpbStarBtn");
+  const mpbOut = document.getElementById("pbOutText");
   const pbCopy = document.getElementById("pbCopyBtn");
-  function updatePrompt() {{
-    if (!pbTask || !pbTone || !pbInput || !pbOut) return;
-    const task = pbTask.value;
-    const tone = pbTone.value;
-    const ctx = pbInput.value.trim() || "[paste your topic or rough notes here]";
-    const templates = {{
-      email: "Write a " + tone + " email reply about: " + ctx + ". Keep it under 120 words, skip corporate fluff, and end with one clear next step.",
-      resume: "Rewrite this into 3 crisp, action-oriented resume bullets: " + ctx + ". Use strong verbs and mark missing numbers as [Add Metric].",
-      summary: "Summarize this in 5 plain-English bullet points with key takeaways and action items: " + ctx + ". Tone: " + tone + ".",
-      excel: "Give me the exact Excel / Google Sheets formula for: " + ctx + ". Explain how it works in 2 short sentences."
-    }};
-    pbOut.textContent = (templates[task] || templates.email) + "\\n\\nAvoid buzzwords like delve, elevate, or game-changer.";
+
+  function craftMagicPrompt(raw) {{
+    const text = raw.trim();
+    if (!text) {{
+      return "Type your idea or task in the box above, then click the shining star to generate a clean, ready-to-use prompt.";
+    }}
+    const l = text.toLowerCase();
+    if (/(email|mail|reply|boss|client|leave|follow up|apology|cold)/.test(l)) {{
+      return "Act as an experienced communicator.\\n\\nTask: Write a clear, natural email for this situation:\\n\"" + text + "\"\\n\\nRules:\\n- Keep it under 130 words\\n- Sound polite, direct, and human (no corporate clichés)\\n- End with one clear next step\\n- Give me 2 subject line options.";
+    }}
+    if (/(resume|cv|cover letter|job|interview|linkedin)/.test(l)) {{
+      return "Act as a senior hiring manager and career coach.\\n\\nTask: Help me with this career request:\\n\"" + text + "\"\\n\\nRules:\\n- Focus on measurable outcomes and strong action verbs\\n- Never invent fake numbers (use [Add Metric] where needed)\\n- Keep language crisp, ATS-friendly, and free of buzzwords.";
+    }}
+    if (/(excel|sheet|formula|python|code|script|sql|html|css|js|bug|debug)/.test(l)) {{
+      return "Act as a senior software and spreadsheet engineer.\\n\\nTask: Solve this accurately:\\n\"" + text + "\"\\n\\nRules:\\n- Give the exact working formula or clean code first\\n- Explain how it works in 3 short bullet points\\n- Point out 1 common edge case or mistake to avoid.";
+    }}
+    if (/(youtube|video|reel|blog|article|script|post|caption|tweet|thread)/.test(l)) {{
+      return "Act as a sharp content editor.\\n\\nTask: Create engaging material for:\\n\"" + text + "\"\\n\\nRules:\\n- Start with a strong hook in the very first sentence\\n- Use short paragraphs and concrete examples\\n- Ban generic AI words (delve, tapestry, elevate, game-changer, unlock).";
+    }}
+    if (/(study|exam|notes|summarize|summary|pdf|learn|explain|homework)/.test(l)) {{
+      return "Act as a patient, clear tutor.\\n\\nTask: Teach or summarize this topic:\\n\"" + text + "\"\\n\\nRules:\\n- Explain in plain English with one real-world example\\n- Break it into 5 quick bullet takeaways\\n- End with 3 short self-test questions so I can check my understanding.";
+    }}
+    return "Act as a practical domain expert.\\n\\nGoal: \"" + text + "\"\\n\\nPlease deliver:\\n1. A clear, step-by-step plan or direct answer\\n2. Concrete examples I can apply immediately\\n3. Any common pitfalls to avoid\\n\\nStyle: Direct, plain English, zero fluff or generic buzzwords.";
   }}
-  if (pbTask && pbTone && pbInput) {{
-    pbTask.addEventListener("change", updatePrompt);
-    pbTone.addEventListener("change", updatePrompt);
-    pbInput.addEventListener("input", updatePrompt);
-    updatePrompt();
+
+  if (mpbBtn && mpbInput && mpbOut) {{
+    mpbBtn.addEventListener("click", function () {{
+      const txt = mpbInput.value;
+      mpbOut.textContent = "✨ Crafting your prompt...";
+      setTimeout(function () {{
+        mpbOut.textContent = craftMagicPrompt(txt);
+      }}, 260);
+    }});
   }}
-  if (pbCopy && pbOut) {{
+  if (pbCopy && mpbOut) {{
     pbCopy.addEventListener("click", function () {{
       if (navigator.clipboard) {{
-        navigator.clipboard.writeText(pbOut.textContent);
+        navigator.clipboard.writeText(mpbOut.textContent);
         pbCopy.textContent = "Copied!";
         setTimeout(function () {{ pbCopy.textContent = "Copy Prompt"; }}, 1600);
       }}
@@ -907,7 +942,7 @@ def render_layout(
       <nav class="nav-center">
         <a class="nav-pill active" href="{home_href}">Home</a>
         <a class="nav-pill" href="{home_href}#finder">Tool Finder</a>
-        <a class="nav-pill" href="{home_href}#prompt-builder">Prompt Builder</a>
+        <a class="nav-pill" href="{home_href}#magic-prompt">✨ Magic Prompt</a>
         <a class="nav-pill" href="{home_href}#library">Guides</a>
         <a class="nav-pill" href="{base_path}/about.html">About</a>
       </nav>
@@ -1181,40 +1216,30 @@ def main() -> None:
   </div>
 </section>
 
-<section id="prompt-builder" class="band-ivory">
+<section id="magic-prompt" class="band-ivory">
   <div class="container">
     <div class="sec-header">
-      <span class="sec-tag tag-blue">⚡ Free Mini-Tool</span>
-      <h2>Instant Human-Tone Prompt Builder</h2>
-      <p>Build a clean, buzzword-free prompt for ChatGPT, Claude, or Gemini in seconds.</p>
+      <span class="sec-tag tag-blue">✨ Free Smart Tool</span>
+      <h2>Magic Prompt Builder</h2>
+      <p>Write what you need in plain words, click the shining star, and get a structured prompt ready for ChatGPT, Claude, or Gemini.</p>
     </div>
-    <div class="finder-box">
-      <div class="pb-grid">
-        <div class="pb-field">
-          <label for="pbTask">Task Type</label>
-          <select id="pbTask">
-            <option value="email">Write a Crisp Email Reply</option>
-            <option value="resume">Rewrite Resume Bullet Points</option>
-            <option value="summary">Summarize Notes / Article</option>
-            <option value="excel">Write Excel / Sheets Formula</option>
-          </select>
-        </div>
-        <div class="pb-field">
-          <label for="pbTone">Tone</label>
-          <select id="pbTone">
-            <option value="direct and natural">Direct &amp; Natural</option>
-            <option value="friendly and clear">Friendly &amp; Clear</option>
-            <option value="concise executive">Concise Executive</option>
-          </select>
-        </div>
+    <div class="finder-box mpb-wrap">
+      <div>
+        <label class="finder-label" for="mpbInput">1. What Do You Need Help With?</label>
+        <textarea class="mpb-input" id="mpbInput" placeholder="e.g. Write a polite email asking my client for feedback, or create a Google Sheets formula to sum monthly expenses..."></textarea>
       </div>
-      <div class="pb-field" style="margin-bottom:14px;">
-        <label for="pbInput">Your Topic or Rough Notes</label>
-        <input id="pbInput" type="text" placeholder="e.g. Follow up with client about Friday invoice..." />
+      <div class="mpb-star-row">
+        <button class="magic-star-btn" id="mpbStarBtn" type="button">
+          <span class="magic-star-icon">&#10024;</span>
+          <span>Generate Magic Prompt</span>
+        </button>
       </div>
-      <div class="pb-output">
-        <button class="pb-copy" id="pbCopyBtn" type="button">Copy Prompt</button>
-        <span id="pbOutText"></span>
+      <div>
+        <div class="finder-label">2. Your Ready-to-Use Prompt</div>
+        <div class="pb-output">
+          <button class="pb-copy" id="pbCopyBtn" type="button">Copy Prompt</button>
+          <span id="pbOutText">Type anything above and click the shining star to craft a sharp, buzzword-free prompt.</span>
+        </div>
       </div>
     </div>
   </div>

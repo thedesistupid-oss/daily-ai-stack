@@ -121,35 +121,49 @@
     });
   });
 
-  // Interactive Prompt Builder
-  const pbTask = document.getElementById("pbTask");
-  const pbTone = document.getElementById("pbTone");
-  const pbInput = document.getElementById("pbInput");
-  const pbOut = document.getElementById("pbOutText");
+  // Magic Prompt Builder
+  const mpbInput = document.getElementById("mpbInput");
+  const mpbBtn = document.getElementById("mpbStarBtn");
+  const mpbOut = document.getElementById("pbOutText");
   const pbCopy = document.getElementById("pbCopyBtn");
-  function updatePrompt() {
-    if (!pbTask || !pbTone || !pbInput || !pbOut) return;
-    const task = pbTask.value;
-    const tone = pbTone.value;
-    const ctx = pbInput.value.trim() || "[paste your topic or rough notes here]";
-    const templates = {
-      email: "Write a " + tone + " email reply about: " + ctx + ". Keep it under 120 words, skip corporate fluff, and end with one clear next step.",
-      resume: "Rewrite this into 3 crisp, action-oriented resume bullets: " + ctx + ". Use strong verbs and mark missing numbers as [Add Metric].",
-      summary: "Summarize this in 5 plain-English bullet points with key takeaways and action items: " + ctx + ". Tone: " + tone + ".",
-      excel: "Give me the exact Excel / Google Sheets formula for: " + ctx + ". Explain how it works in 2 short sentences."
-    };
-    pbOut.textContent = (templates[task] || templates.email) + "\n\nAvoid buzzwords like delve, elevate, or game-changer.";
+
+  function craftMagicPrompt(raw) {
+    const text = raw.trim();
+    if (!text) {
+      return "Type your idea or task in the box above, then click the shining star to generate a clean, ready-to-use prompt.";
+    }
+    const l = text.toLowerCase();
+    if (/(email|mail|reply|boss|client|leave|follow up|apology|cold)/.test(l)) {
+      return "Act as an experienced communicator.\n\nTask: Write a clear, natural email for this situation:\n"" + text + ""\n\nRules:\n- Keep it under 130 words\n- Sound polite, direct, and human (no corporate clichés)\n- End with one clear next step\n- Give me 2 subject line options.";
+    }
+    if (/(resume|cv|cover letter|job|interview|linkedin)/.test(l)) {
+      return "Act as a senior hiring manager and career coach.\n\nTask: Help me with this career request:\n"" + text + ""\n\nRules:\n- Focus on measurable outcomes and strong action verbs\n- Never invent fake numbers (use [Add Metric] where needed)\n- Keep language crisp, ATS-friendly, and free of buzzwords.";
+    }
+    if (/(excel|sheet|formula|python|code|script|sql|html|css|js|bug|debug)/.test(l)) {
+      return "Act as a senior software and spreadsheet engineer.\n\nTask: Solve this accurately:\n"" + text + ""\n\nRules:\n- Give the exact working formula or clean code first\n- Explain how it works in 3 short bullet points\n- Point out 1 common edge case or mistake to avoid.";
+    }
+    if (/(youtube|video|reel|blog|article|script|post|caption|tweet|thread)/.test(l)) {
+      return "Act as a sharp content editor.\n\nTask: Create engaging material for:\n"" + text + ""\n\nRules:\n- Start with a strong hook in the very first sentence\n- Use short paragraphs and concrete examples\n- Ban generic AI words (delve, tapestry, elevate, game-changer, unlock).";
+    }
+    if (/(study|exam|notes|summarize|summary|pdf|learn|explain|homework)/.test(l)) {
+      return "Act as a patient, clear tutor.\n\nTask: Teach or summarize this topic:\n"" + text + ""\n\nRules:\n- Explain in plain English with one real-world example\n- Break it into 5 quick bullet takeaways\n- End with 3 short self-test questions so I can check my understanding.";
+    }
+    return "Act as a practical domain expert.\n\nGoal: "" + text + ""\n\nPlease deliver:\n1. A clear, step-by-step plan or direct answer\n2. Concrete examples I can apply immediately\n3. Any common pitfalls to avoid\n\nStyle: Direct, plain English, zero fluff or generic buzzwords.";
   }
-  if (pbTask && pbTone && pbInput) {
-    pbTask.addEventListener("change", updatePrompt);
-    pbTone.addEventListener("change", updatePrompt);
-    pbInput.addEventListener("input", updatePrompt);
-    updatePrompt();
+
+  if (mpbBtn && mpbInput && mpbOut) {
+    mpbBtn.addEventListener("click", function () {
+      const txt = mpbInput.value;
+      mpbOut.textContent = "✨ Crafting your prompt...";
+      setTimeout(function () {
+        mpbOut.textContent = craftMagicPrompt(txt);
+      }, 260);
+    });
   }
-  if (pbCopy && pbOut) {
+  if (pbCopy && mpbOut) {
     pbCopy.addEventListener("click", function () {
       if (navigator.clipboard) {
-        navigator.clipboard.writeText(pbOut.textContent);
+        navigator.clipboard.writeText(mpbOut.textContent);
         pbCopy.textContent = "Copied!";
         setTimeout(function () { pbCopy.textContent = "Copy Prompt"; }, 1600);
       }
