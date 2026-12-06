@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+<channel>
+  <title>DailyAI Stack</title>
+  <link>https://thedesistupid-oss.github.io/daily-ai-stack/</link>
+  <description>Step-by-step tutorials, free AI tool roundups, and copy-paste prompts to save hours every week.</description>
+  <item>
+    <title>7 Free AI Tools That Save 5+ Hours a Week in 2026</title>
+    <link>https://thedesistupid-oss.github.io/daily-ai-stack/posts/best-free-ai-tools-for-productivity.html</link>
+    <description>A curated stack of free AI tools for research, writing, meeting notes, and quick design—no coding required.</description>
+    <pubDate>2026-12-06</pubDate>
+  </item>
+  <item>
+    <title>Best ChatGPT Prompts for Resumes and Cover Letters (Copy &amp; Paste)</title>
+    <link>https://thedesistupid-oss.github.io/daily-ai-stack/posts/chatgpt-prompts-for-resume-and-cover-letter.html</link>
+    <description>Practical, copy-paste AI prompts to tailor your resume bullet points and cover letter to any job description.</description>
+    <pubDate>2026-12-05</pubDate>
+  </item>
+</channel>
+</rss>
