@@ -13,191 +13,362 @@
   <meta property="og:site_name" content="DailyAI Stack" />
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="alternate" type="application/rss+xml" title="DailyAI Stack RSS" href="/daily-ai-stack/rss.xml" />
-  <link rel="stylesheet" href="/daily-ai-stack/style.css?v=1796583406" />
+  <link rel="stylesheet" href="/daily-ai-stack/style.css?v=1796584045" />
 </head>
 <body>
   <div class="read-progress" id="readProgress"></div>
+  <div class="promo-bar" id="promoBar">
+    <div class="promo-inner">
+      <span class="promo-badge">New</span>
+      <span>Free 2026 AI Workflow Playbooks &amp; Copy-Paste Prompts Now Live</span>
+      <a class="promo-cta" href="/daily-ai-stack/#library">Explore Guides &rarr;</a>
+      <button class="promo-close" id="promoClose" type="button" aria-label="Close">&times;</button>
+    </div>
+  </div>
   <header>
     <div class="container nav-inner">
       <a class="brand" href="/daily-ai-stack/">
-        <span class="brand-mark">D</span>
-        <span>DailyAI Stack</span>
+        <span class="brand-title">DailyAI Stack</span>
+        <span class="brand-sub">Research &bull; Workflows &bull; Prompts</span>
       </a>
+      <nav class="nav-center">
+        <a class="nav-pill active" href="/daily-ai-stack/">Home</a>
+        <a class="nav-pill" href="/daily-ai-stack/#tools">Tools Hub</a>
+        <a class="nav-pill" href="/daily-ai-stack/#finder">Tool Finder</a>
+        <a class="nav-pill" href="/daily-ai-stack/#library">Library &amp; Guides</a>
+        <a class="nav-pill" href="/daily-ai-stack/about.html">About</a>
+      </nav>
       <div class="nav-right">
-        <nav class="nav-links">
-          <a href="/daily-ai-stack/">Guides</a>
-          <a href="/daily-ai-stack/about.html">About</a>
-          <a href="/daily-ai-stack/contact.html">Contact</a>
-          <a href="/daily-ai-stack/affiliate-disclosure.html">Disclosure</a>
-        </nav>
-        <button class="theme-btn" id="themeToggle" type="button" aria-label="Toggle theme">Dark</button>
+        <button class="icon-btn" id="themeToggle" type="button" aria-label="Toggle theme">Dark</button>
+        <a class="btn-green-pill" href="/daily-ai-stack/#tools">Free Stack</a>
+        <a class="btn-blue-pill" href="/daily-ai-stack/#library">Get Started &rarr;</a>
       </div>
     </div>
   </header>
-  <section class="hero-wrap">
-  <div class="container hero-inner">
-    <div class="hero-badge"><span class="hero-dot"></span>AI Tools &amp; Workflows</div>
-    <h1>Practical AI Tools &amp; Workflows That Save Time</h1>
-    <p>Step-by-step tutorials, free tool roundups, and copy-paste prompts built for real daily work.</p>
-    <div class="hero-search-box">
-      <input id="postSearch" type="search" placeholder="Search tools, prompts, or workflows..." aria-label="Search guides" />
-      <span class="hero-search-tag">Instant Filter</span>
+  <section class="hero-band">
+  <div class="container hero-grid">
+    <div class="hero-left">
+      <div class="status-pill">
+        <span class="status-dot"></span>
+        <span>6 Structured Guides &bull; Tested Workflows</span>
+        <span class="status-tag">100% Free Access</span>
+      </div>
+      <h1>Master Everyday AI with <span class="hl-blue">Practical Clarity</span> &amp; Zero Hype.</h1>
+      <p class="hero-sub">Step-by-step tutorials, free tool comparisons, and copy-paste prompts built to save real hours in your daily work and study.</p>
+      <div class="hero-ctas">
+        <a class="cta-primary" href="#library">Explore Guides &rarr;</a>
+        <a class="cta-purple" href="#finder">15s Tool Finder</a>
+        <a class="cta-outline" href="/daily-ai-stack/posts/chatgpt-prompts-for-resume-and-cover-letter.html">Copy-Paste Prompts</a>
+      </div>
+      <div class="metrics-box">
+        <div class="metric-item"><div class="metric-val">6</div><div class="metric-lbl">Published Guides</div></div>
+        <div class="metric-item"><div class="metric-val blue">100%</div><div class="metric-lbl">Free-Tier First</div></div>
+        <div class="metric-item"><div class="metric-val purple">0 Code</div><div class="metric-lbl">Beginner Friendly</div></div>
+      </div>
+      <div class="tracks-row">
+        <span class="tracks-lbl mono">TRACKS:</span>
+        <span class="track-chip">Research</span>
+        <span class="track-chip">Writing</span>
+        <span class="track-chip">Study &amp; PDFs</span>
+        <span class="track-chip">Automation</span>
+        <span class="track-chip">Prompts</span>
+      </div>
     </div>
-    <div class="hero-pills">
-      <button class="pill-btn active" type="button" data-cat="all">All Guides</button><button class="pill-btn" type="button" data-cat="productivity">Productivity</button><button class="pill-btn" type="button" data-cat="comparisons">Comparisons</button><button class="pill-btn" type="button" data-cat="prompts">Prompts</button><button class="pill-btn" type="button" data-cat="study &amp; learning">Study &amp; Learning</button><button class="pill-btn" type="button" data-cat="automation">Automation</button><button class="pill-btn" type="button" data-cat="writing">Writing</button>
+
+    <div class="preview-card">
+      <div class="seg-tabs">
+        <button class="seg-tab active" type="button" data-stack="research">Research</button>
+        <button class="seg-tab" type="button" data-stack="writing">Writing</button>
+        <button class="seg-tab" type="button" data-stack="study">Study</button>
+        <button class="seg-tab" type="button" data-stack="auto">Automate</button>
+      </div>
+      <div class="preview-top">
+        <span class="save-badge" id="pvBadge">100% FREE TIER</span>
+        <span class="mono-tag">QUICK STACK</span>
+      </div>
+      <h2 class="preview-title" id="pvTitle">Perplexity + Gemini</h2>
+      <p class="preview-sub" id="pvSub">Verify specs, prices, and citations in seconds without 10 browser tabs.</p>
+      <div class="scope-box">
+        <div class="scope-lbl mono" id="pvScope">Research &amp; Fact-Checking Stack</div>
+        <div class="scope-bar"><div class="scope-fill" id="pvFill"></div></div>
+      </div>
+      <ul class="check-list" id="pvList">
+        <li><span class="check-dot">&#10003;</span><span>Live web links on every answer</span></li>
+        <li><span class="check-dot">&#10003;</span><span>Side-by-side product comparisons</span></li>
+        <li><span class="check-dot">&#10003;</span><span>Zero setup required</span></li>
+      </ul>
+      <a class="preview-cta" id="pvCta" href="/daily-ai-stack/posts/perplexity-vs-chatgpt-for-research.html">Read Research Guide &rarr;</a>
+      <div class="preview-foot">Free workflows &bull; Tested before publishing &bull; No signup wall</div>
     </div>
   </div>
 </section>
-<main class="container">
-  <div class="section-label">
-    <h2>Starter Free AI Stack</h2>
-    <span>Popular Picks</span>
-  </div>
-  <section class="stack-row">
-    <a class="stack-item" href="/daily-ai-stack/posts/perplexity-vs-chatgpt-for-research.html">
-      <div class="stack-top"><span class="stack-name">Perplexity</span><span class="tier-tag tier-blue">Free Tier</span></div>
-      <p class="stack-desc">Fast web research with clickable source links.</p>
-    </a>
-    <a class="stack-item" href="/daily-ai-stack/posts/chatgpt-prompts-for-resume-and-cover-letter.html">
-      <div class="stack-top"><span class="stack-name">ChatGPT / Claude</span><span class="tier-tag tier-free">Free Tier</span></div>
-      <p class="stack-desc">Drafting, brainstorming, and structured writing.</p>
-    </a>
-    <a class="stack-item" href="/daily-ai-stack/posts/ai-tools-for-students-studying.html">
-      <div class="stack-top"><span class="stack-name">NotebookLM</span><span class="tier-tag tier-free">100% Free</span></div>
-      <p class="stack-desc">Ask questions grounded in your own PDFs &amp; notes.</p>
-    </a>
-    <a class="stack-item" href="/daily-ai-stack/posts/automate-gmail-and-sheets-with-ai.html">
-      <div class="stack-top"><span class="stack-name">Make.com</span><span class="tier-tag tier-red">1,000 Ops/mo</span></div>
-      <p class="stack-desc">Connect Gmail, Drive, and Sheets without code.</p>
-    </a>
-  </section>
 
-  <div class="section-label">
-    <h2>Latest Guides &amp; Playbooks</h2>
-    <span>6 Published</span>
+<section id="tools" class="band-ivory">
+  <div class="container">
+    <div class="sec-header">
+      <div>
+        <span class="sec-tag tag-purple">Interactive Tools Hub</span>
+        <h2>Engineered for Everyday Productivity</h2>
+        <p>Start with the core free tools that replace hours of manual searching, drafting, and copy-pasting.</p>
+      </div>
+      <a href="#library" style="font-weight:700;">Browse All Guides &rarr;</a>
+    </div>
+    <div class="grid-3">
+      <div class="hub-card top-blue">
+        <div>
+          <div class="hub-top"><span class="hub-icon hi-blue">01</span><span class="mono-tag">SEARCH &bull; CITATIONS</span></div>
+          <h3>AI Research &amp; Fact-Check</h3>
+          <p>Compare Perplexity and ChatGPT side by side so you get verified answers instead of hallucinations.</p>
+        </div>
+        <a class="pill-cta bg-blue" href="/daily-ai-stack/posts/perplexity-vs-chatgpt-for-research.html">Open Comparison &rarr;</a>
+      </div>
+      <div class="hub-card top-green">
+        <div>
+          <div class="hub-top"><span class="hub-icon hi-green">02</span><span class="mono-tag">GMAIL &bull; SHEETS</span></div>
+          <h3>No-Code Automations</h3>
+          <p>Connect Gmail, Google Drive, and Sheets on Make.com's free tier without writing a line of code.</p>
+        </div>
+        <a class="pill-cta bg-green" href="/daily-ai-stack/posts/automate-gmail-and-sheets-with-ai.html">See Blueprints &rarr;</a>
+      </div>
+      <div class="hub-card top-purple">
+        <div>
+          <div class="hub-top"><span class="hub-icon hi-purple">03</span><span class="mono-tag">PROMPTS &bull; EDITING</span></div>
+          <h3>Copy-Paste Prompt Lab</h3>
+          <p>Ready-to-use prompts for resumes, cover letters, and stripping robotic buzzwords out of AI drafts.</p>
+        </div>
+        <a class="pill-cta bg-purple" href="/daily-ai-stack/posts/chatgpt-prompts-for-resume-and-cover-letter.html">Open Prompt Lab &rarr;</a>
+      </div>
+    </div>
   </div>
-  <section class="grid" id="postGrid">
-    <article class="card" data-cat="productivity">
+</section>
+
+<section id="finder" class="band-white">
+  <div class="container">
+    <div class="sec-header">
+      <div>
+        <span class="sec-tag tag-blue">Interactive Recommendation</span>
+        <h2>Find Your Exact AI Stack in 15 Seconds</h2>
+        <p>Pick your experience level and primary goal to jump straight to the right guide.</p>
+      </div>
+    </div>
+    <div class="finder-box">
+      <div class="finder-label">1. Your Current Experience</div>
+      <div class="finder-row">
+        <button class="f-btn active" type="button" data-level="beginner">Complete Beginner</button>
+        <button class="f-btn" type="button" data-level="daily">Daily AI User</button>
+        <button class="f-btn" type="button" data-level="builder">Workflow Builder</button>
+      </div>
+      <div class="finder-label">2. What Do You Want to Do Today?</div>
+      <div class="finder-row-4">
+        <button class="f-btn active-dark" type="button" data-goal="research">Research &amp; Facts</button>
+        <button class="f-btn" type="button" data-goal="writing">Writing &amp; Resumes</button>
+        <button class="f-btn" type="button" data-goal="study">Study &amp; PDFs</button>
+        <button class="f-btn" type="button" data-goal="automation">Automate Tasks</button>
+      </div>
+      <div class="finder-result">
+        <div>
+          <h3 id="finderTitle">Recommended: Perplexity + ChatGPT Workflow</h3>
+          <p id="finderDesc">Start with Perplexity for cited live facts, then use ChatGPT to structure your summary.</p>
+        </div>
+        <a class="btn-blue-pill" id="finderLink" href="/daily-ai-stack/posts/perplexity-vs-chatgpt-for-research.html">Open Guide &rarr;</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="library" class="band-ivory">
+  <div class="container">
+    <div class="sec-header">
+      <div>
+        <span class="sec-tag tag-green">Full Knowledge Base</span>
+        <h2>Guides, Prompts &amp; Comparisons</h2>
+        <p>Filter by track or search any keyword across all published guides.</p>
+      </div>
+    </div>
+    <div class="filter-bar">
+      <div class="filter-pills"><button class="cat-pill active" type="button" data-cat="all">All Guides (6)</button><button class="cat-pill" type="button" data-cat="productivity">Productivity (1)</button><button class="cat-pill" type="button" data-cat="comparisons">Comparisons (1)</button><button class="cat-pill" type="button" data-cat="prompts">Prompts (1)</button><button class="cat-pill" type="button" data-cat="study &amp; learning">Study &amp; Learning (1)</button><button class="cat-pill" type="button" data-cat="automation">Automation (1)</button><button class="cat-pill" type="button" data-cat="writing">Writing (1)</button></div>
+      <input class="search-pill" id="postSearch" type="search" placeholder="Search topic, tool, or prompt..." aria-label="Search guides" />
+    </div>
+    <div class="grid-3" id="postGrid">
+      <article class="hub-card top-blue" data-cat="productivity">
   <div>
-    <div class="card-top">
-      <span class="icon-box ib-0"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg></span>
-      <span class="badge badge-0">Productivity</span>
+    <div class="hub-top">
+      <span class="mono-tag">PRODUCTIVITY</span>
+      <span class="mono-tag">1 MIN READ</span>
     </div>
     <h3><a href="/daily-ai-stack/posts/best-free-ai-tools-for-productivity.html">7 Free AI Tools That Save 5+ Hours a Week in 2026</a></h3>
     <p>A curated stack of free AI tools for research, writing, meeting notes, and quick design—no coding required.</p>
   </div>
-  <div class="card-foot">
-    <span>2026-12-06 &bull; 1 min read</span>
-    <a class="read-link" href="/daily-ai-stack/posts/best-free-ai-tools-for-productivity.html">Read &rarr;</a>
-  </div>
-</article><article class="card" data-cat="comparisons">
+  <a class="pill-cta bg-blue" href="/daily-ai-stack/posts/best-free-ai-tools-for-productivity.html">Read Guide &rarr;</a>
+</article><article class="hub-card top-green" data-cat="comparisons">
   <div>
-    <div class="card-top">
-      <span class="icon-box ib-1"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span>
-      <span class="badge badge-1">Comparisons</span>
+    <div class="hub-top">
+      <span class="mono-tag">COMPARISONS</span>
+      <span class="mono-tag">1 MIN READ</span>
     </div>
     <h3><a href="/daily-ai-stack/posts/perplexity-vs-chatgpt-for-research.html">Perplexity vs ChatGPT: Which One Is Better for Fast Research?</a></h3>
     <p>A practical side-by-side breakdown of when to use Perplexity and when ChatGPT is the smarter choice.</p>
   </div>
-  <div class="card-foot">
-    <span>2026-12-06 &bull; 1 min read</span>
-    <a class="read-link" href="/daily-ai-stack/posts/perplexity-vs-chatgpt-for-research.html">Read &rarr;</a>
-  </div>
-</article><article class="card" data-cat="prompts">
+  <a class="pill-cta bg-green" href="/daily-ai-stack/posts/perplexity-vs-chatgpt-for-research.html">Read Guide &rarr;</a>
+</article><article class="hub-card top-purple" data-cat="prompts">
   <div>
-    <div class="card-top">
-      <span class="icon-box ib-2"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></span>
-      <span class="badge badge-2">Prompts</span>
+    <div class="hub-top">
+      <span class="mono-tag">PROMPTS</span>
+      <span class="mono-tag">1 MIN READ</span>
     </div>
     <h3><a href="/daily-ai-stack/posts/chatgpt-prompts-for-resume-and-cover-letter.html">Best ChatGPT Prompts for Resumes and Cover Letters (Copy &amp; Paste)</a></h3>
     <p>Practical, copy-paste AI prompts to tailor your resume bullet points and cover letter to any job description.</p>
   </div>
-  <div class="card-foot">
-    <span>2026-12-05 &bull; 1 min read</span>
-    <a class="read-link" href="/daily-ai-stack/posts/chatgpt-prompts-for-resume-and-cover-letter.html">Read &rarr;</a>
-  </div>
-</article><article class="card" data-cat="study &amp; learning">
+  <a class="pill-cta bg-purple" href="/daily-ai-stack/posts/chatgpt-prompts-for-resume-and-cover-letter.html">Read Guide &rarr;</a>
+</article><article class="hub-card top-blue" data-cat="study &amp; learning">
   <div>
-    <div class="card-top">
-      <span class="icon-box ib-0"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></span>
-      <span class="badge badge-0">Study &amp; Learning</span>
+    <div class="hub-top">
+      <span class="mono-tag">STUDY &amp; LEARNING</span>
+      <span class="mono-tag">1 MIN READ</span>
     </div>
     <h3><a href="/daily-ai-stack/posts/ai-tools-for-students-studying.html">5 Free AI Study Tools That Actually Help You Learn Faster</a></h3>
     <p>Practical free AI tools for summarizing dense PDFs, building flashcards, and breaking down tough concepts.</p>
   </div>
-  <div class="card-foot">
-    <span>2026-12-04 &bull; 1 min read</span>
-    <a class="read-link" href="/daily-ai-stack/posts/ai-tools-for-students-studying.html">Read &rarr;</a>
-  </div>
-</article><article class="card" data-cat="automation">
+  <a class="pill-cta bg-blue" href="/daily-ai-stack/posts/ai-tools-for-students-studying.html">Read Guide &rarr;</a>
+</article><article class="hub-card top-green" data-cat="automation">
   <div>
-    <div class="card-top">
-      <span class="icon-box ib-1"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></span>
-      <span class="badge badge-1">Automation</span>
+    <div class="hub-top">
+      <span class="mono-tag">AUTOMATION</span>
+      <span class="mono-tag">1 MIN READ</span>
     </div>
     <h3><a href="/daily-ai-stack/posts/automate-gmail-and-sheets-with-ai.html">How to Automate Boring Gmail &amp; Google Sheets Tasks Without Coding</a></h3>
     <p>Simple no-code workflows using Make.com and Zapier free tiers to save hours of manual copy-pasting.</p>
   </div>
-  <div class="card-foot">
-    <span>2026-12-03 &bull; 1 min read</span>
-    <a class="read-link" href="/daily-ai-stack/posts/automate-gmail-and-sheets-with-ai.html">Read &rarr;</a>
-  </div>
-</article><article class="card" data-cat="writing">
+  <a class="pill-cta bg-green" href="/daily-ai-stack/posts/automate-gmail-and-sheets-with-ai.html">Read Guide &rarr;</a>
+</article><article class="hub-card top-purple" data-cat="writing">
   <div>
-    <div class="card-top">
-      <span class="icon-box ib-2"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></span>
-      <span class="badge badge-2">Writing</span>
+    <div class="hub-top">
+      <span class="mono-tag">WRITING</span>
+      <span class="mono-tag">1 MIN READ</span>
     </div>
     <h3><a href="/daily-ai-stack/posts/best-ai-writing-tools-without-robotic-tone.html">How to Make AI Writing Sound Human (Without Buzzwords)</a></h3>
     <p>Stop publishing robotic text full of &quot;delve&quot; and &quot;game-changer&quot;—use this simple 3-step editing checklist.</p>
   </div>
-  <div class="card-foot">
-    <span>2026-12-02 &bull; 1 min read</span>
-    <a class="read-link" href="/daily-ai-stack/posts/best-ai-writing-tools-without-robotic-tone.html">Read &rarr;</a>
-  </div>
+  <a class="pill-cta bg-purple" href="/daily-ai-stack/posts/best-ai-writing-tools-without-robotic-tone.html">Read Guide &rarr;</a>
 </article>
-  </section>
-  <p id="noResults" style="display:none; text-align:center; color:var(--muted); margin-bottom:48px;">No matching guides found. Try another keyword.</p>
-
-  <section class="subscribe-box">
-    <div>
-      <h2>Get Weekly Workflow Drops</h2>
-      <p>Practical prompts and free tool roundups—zero spam.</p>
-      <div class="subscribe-msg" id="subscribeMsg"></div>
     </div>
-    <form class="subscribe-form" id="subscribeForm">
-      <input type="email" placeholder="you@example.com" required aria-label="Email address" />
-      <button type="submit">Notify Me</button>
-    </form>
-  </section>
-</main>
+    <p id="noResults" style="display:none;text-align:center;color:var(--muted);">No matching guides found. Try another keyword.</p>
+  </div>
+</section>
+
+<section class="band-white">
+  <div class="container">
+    <div class="sec-header">
+      <div>
+        <span class="sec-tag tag-blue">How We Work</span>
+        <h2>The 4-Step Practical AI Workflow</h2>
+        <p>Keep your stack simple—four habits cover almost every daily task.</p>
+      </div>
+    </div>
+    <div class="grid-4">
+      <div class="step-card">
+        <span class="step-num">01</span>
+        <h3>Pick One Bottleneck</h3>
+        <p>Start with one repetitive task—research, email drafts, or messy PDF notes.</p>
+        <div class="step-foot">Task Alignment</div>
+      </div>
+      <div class="step-card">
+        <span class="step-num">02</span>
+        <h3>Use Free Tiers First</h3>
+        <p>Test free plans on Perplexity, NotebookLM, and Make before paying for anything.</p>
+        <div class="step-foot">Zero-Cost Testing</div>
+      </div>
+      <div class="step-card">
+        <span class="step-num">03</span>
+        <h3>Apply Clean Prompts</h3>
+        <p>Ban robotic buzzwords and feed concrete context so output matches your voice.</p>
+        <div class="step-foot">Human-First Tone</div>
+      </div>
+      <div class="step-card">
+        <span class="step-num">04</span>
+        <h3>Verify Before Sending</h3>
+        <p>Spend two minutes checking numbers, links, and facts—never publish blind.</p>
+        <div class="step-foot">Accuracy Check</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band-ivory">
+  <div class="container">
+    <div class="sec-header">
+      <div>
+        <span class="sec-tag tag-purple">Quick Answers</span>
+        <h2>Frequently Asked Questions</h2>
+      </div>
+    </div>
+    <div class="faq-item open">
+      <button class="faq-q" type="button"><span>Do I need paid AI subscriptions to follow these guides?</span><span>+</span></button>
+      <div class="faq-a">No. Every workflow on this site prioritizes free tiers (Perplexity Free, ChatGPT Free, Google NotebookLM, and Make.com's 1,000-op free plan).</div>
+    </div>
+    <div class="faq-item">
+      <button class="faq-q" type="button"><span>Do I need to know coding to set up automations?</span><span>+</span></button>
+      <div class="faq-a">Not at all. All automation tutorials use visual drag-and-drop connectors between Gmail, Google Drive, and Sheets.</div>
+    </div>
+    <div class="faq-item">
+      <button class="faq-q" type="button"><span>How do you choose which tools to feature?</span><span>+</span></button>
+      <div class="faq-a">We focus on tools with reliable free tiers, clear pricing, and real time savings—no sponsored rankings.</div>
+    </div>
+
+    <div class="registry-card">
+      <div>
+        <h3 style="margin:0 0 4px;">Release Registry</h3>
+        <p style="margin:0;color:var(--slate);font-size:0.9rem;">Get notified when new prompt packs and tool comparisons are published.</p>
+        <div id="registryMsg" style="font-size:0.84rem;color:var(--green);font-weight:700;margin-top:6px;"></div>
+      </div>
+      <form class="registry-form" id="registryForm">
+        <input type="email" placeholder="you@example.com" required aria-label="Email address" />
+        <button type="submit">Register</button>
+      </form>
+    </div>
+  </div>
+</section>
   <button class="top-btn" id="backToTop" type="button" aria-label="Back to top">&uarr;</button>
   <footer>
     <div class="container">
+      <div class="risk-banner">
+        <strong>Editorial &amp; AI Accuracy Notice:</strong> Software features, free tier limits, and pricing change frequently. Always verify current terms on the official tool website before subscribing.
+      </div>
       <div class="footer-grid">
         <div>
-          <div class="footer-brand">DailyAI Stack</div>
-          <p class="footer-desc">Step-by-step tutorials, free tool roundups, and copy-paste prompts built for real daily work.</p>
+          <div class="footer-brand">DAILYAI STACK</div>
+          <p>Step-by-step tutorials, free tool roundups, and copy-paste prompts built for real daily work.</p>
+          <span class="footer-pill">Free &amp; Tested Workflows</span>
+          <span class="footer-pill">Zero Coding Needed</span>
         </div>
         <div class="footer-col">
-          <h4>Explore</h4>
-          <a href="/daily-ai-stack/">All Guides</a>
+          <h4>Guides</h4>
+          <a href="/daily-ai-stack/posts/best-free-ai-tools-for-productivity.html">7 Free AI Tools</a>
+          <a href="/daily-ai-stack/posts/perplexity-vs-chatgpt-for-research.html">Perplexity vs ChatGPT</a>
+          <a href="/daily-ai-stack/posts/ai-tools-for-students-studying.html">Free AI Study Tools</a>
+          <a href="/daily-ai-stack/posts/automate-gmail-and-sheets-with-ai.html">Gmail &amp; Sheets Automation</a>
+        </div>
+        <div class="footer-col">
+          <h4>Prompt Lab</h4>
+          <a href="/daily-ai-stack/posts/chatgpt-prompts-for-resume-and-cover-letter.html">Resume &amp; Cover Letters</a>
+          <a href="/daily-ai-stack/posts/best-ai-writing-tools-without-robotic-tone.html">Human Writing Checklist</a>
+          <a href="/daily-ai-stack/#finder">15s Tool Finder</a>
+          <a href="/daily-ai-stack/rss.xml">RSS Feed</a>
+        </div>
+        <div class="footer-col">
+          <h4>Trust &amp; Legal</h4>
           <a href="/daily-ai-stack/about.html">About Us</a>
           <a href="/daily-ai-stack/contact.html">Contact</a>
-        </div>
-        <div class="footer-col">
-          <h4>Legal</h4>
           <a href="/daily-ai-stack/privacy-policy.html">Privacy Policy</a>
           <a href="/daily-ai-stack/affiliate-disclosure.html">Affiliate Disclosure</a>
-          <a href="/daily-ai-stack/sitemap.xml">Sitemap</a>
         </div>
       </div>
       <div class="footer-bottom">
         <span>&copy; 2026 DailyAI Stack. All rights reserved.</span>
-        <span>Simple AI workflows for everyday work.</span>
+        <span>Independent AI Tool &amp; Workflow Guides</span>
       </div>
     </div>
   </footer>
-  <script src="/daily-ai-stack/app.js?v=1796583406"></script>
+  <script src="/daily-ai-stack/app.js?v=1796584045"></script>
 </body>
 </html>
